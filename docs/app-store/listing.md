@@ -21,6 +21,8 @@ The **App Store listing** workflow (`.github/workflows/app-store-listing.yml`) f
 
 Cowdrey.MD 2.1 has a new icon. Write Markdown and see a clean, printable page, edit files where they live, and export to Word or PDF. Free, private, no account.
 
+**Mac:** Cowdrey.MD 2.1 has a new icon. Write Markdown and see the printed page side by side, edit files where they live, and export to Word or PDF. Free, private, no account.
+
 ## Description (4000)
 
 Cowdrey.MD is a Markdown editor that feels like Docs and Word. Type plain text and watch it become a clean, printable page as you write.
@@ -106,6 +108,8 @@ Cowdrey.MD 2.1:
   External services: the app's only own network request reads the current Terms of Use from GitHub (raw.githubusercontent.com), at most once a day, so it knows when they change. It sends nothing about the user or their documents. An image the user links in a document by web address loads from that address, as in any web page. There are no servers of our own, data providers, authentication, payments, analytics, advertising or AI services. Files and folders the user picks may be in a cloud service such as iCloud Drive; iOS handles that. Everything else runs on the device and works offline; web links open in Safari. Bundled open-source libraries (CodeMirror, markdown-it, MathJax, Mermaid, highlight.js, DOMPurify, Lucide) and SIL Open Font License fonts are used under their licenses (MIT, Apache 2.0, SIL OFL).
 
   Regions: the app works the same in all regions; the interface is in English. Not a regulated industry; no protected third-party material.
+
+- Mac notes: the same first line ("This submission is version 2.1.0: …"), then the Mac version's own notes from `listing.json` (`mac.review.notes`).
 
 ## App Privacy
 

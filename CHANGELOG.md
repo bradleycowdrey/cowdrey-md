@@ -14,7 +14,7 @@ A new look in the Cowdrey family style, and Cowdrey.MD on its way to Google Play
 - **iPad sidebar.** The sidebar slides over a lightly dimmed page instead of a blurred one, so the page behind stays readable.
 - **Word counts agree.** The Documents list and version history count a document's words the way the status bar does (equations, diagrams, code labels and footnotes left out), so a document shows one number everywhere.
 - **iPad Export menu.** Markdown, Word and web page copies say Share…, as on the iPhone, since they go through the share sheet.
-- **New App Store screenshots** for iPhone, iPad and Mac, on the Cowdrey family template: dark mode, with the Mac pictures on a MacBook, and realistic business documents (a project plan, unit economics, a report).
+- **New App Store screenshots** for iPhone, iPad and Mac, on the Cowdrey family template: dark mode, with the Mac pictures on a MacBook, and realistic business documents: a project plan, meeting notes, unit economics with margin, payback and forecast formulas, a pilot report, a client proposal and release notes. Headlines are two lines on iPhone and iPad, and the Mac window is shown at its real size.
 - **Android and Google Play.** A Google Play closed test with its store listing and pictures; the copy installed from Google Play leaves updates to Play (no Check for updates, and it never offers the APK from GitHub), while the APK from GitHub updates itself as before.
 
 ## 2.0.2

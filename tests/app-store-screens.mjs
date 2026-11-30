@@ -83,16 +83,10 @@ const BRIEF = `# Checkout redesign
 
 ## Scope
 
-- [x] Guest checkout, no account needed
+- [x] Guest checkout, no sign-up
 - [x] Apple Pay and Google Pay
 - [ ] Address lookup by postcode
 - [ ] Saved cards for returning customers
-
-## Out of scope
-
-1. Prices and shipping rates
-2. The desktop cart page
-3. ==Loyalty points==, planned for Q2
 
 ## Flow
 
@@ -100,6 +94,12 @@ const BRIEF = `# Checkout redesign
 flowchart LR
   A[Cart] --> B[Details] --> C[Payment] --> D[Confirmation]
 \`\`\`
+
+## Out of scope
+
+1. Prices and shipping rates
+2. The desktop cart page
+3. ==Loyalty points==, planned for Q2
 
 ## Risks
 
@@ -116,7 +116,7 @@ Mobile shoppers leave checkout more often than anyone else. This project rebuild
 
 ## Scope
 
-- [x] Guest checkout, no account needed
+- [x] Guest checkout, no sign-up
 - [x] Apple Pay and Google Pay
 - [ ] Address lookup by postcode
 - [ ] Saved cards for returning customers
@@ -150,9 +150,9 @@ $$\\text{Payback} = \\frac{\\text{CAC}}{\\text{ARPA} \\times \\text{Gross margin
 
 At a CAC of $1,450 and $180 a month per account, payback is about **11 months**.
 
-## Revenue growth
+## Revenue forecast
 
-Compound monthly growth $g$ from today's run rate $R_0$, over $n$ months:
+Monthly revenue $R_n$ after $n$ months of growth $g$, from today's $R_0$ of $400K:
 
 $$R_n = R_0 \\, (1 + g)^n$$
 
@@ -161,6 +161,8 @@ flowchart LR
   A[Lead] --> B[Trial] --> C[Paid] --> D[Renewal]
 \`\`\`
 
+## By plan
+
 | Plan | Price / month | Gross margin | Payback |
 |:--|--:|--:|--:|
 | Starter | $49 | 68% | 14 mo |
@@ -168,8 +170,6 @@ flowchart LR
 | Business | $490 | 79% | 8 mo |
 
 **Recommendation:** lead with the Team plan, and raise Starter to $59 from 1 February 2027.
-
-Next review: March 2027, with the first quarter's figures.
 `;
 
 const PROPOSAL = `# Proposal: support desk migration
@@ -193,15 +193,13 @@ const REPORT = `# Hybrid work pilot
 
 ## Final report, November 2026
 
-From May to October, sixty people in two offices tried a hybrid schedule: three set days in the office and two at home. This report sets out what we measured, what we heard, and what we recommend.
+From May to October, sixty people in two offices worked three set days in the office and two at home. This report sets out what we measured and what we recommend.
 
-The headline is simple. Output held steady, and people were happier. Tickets closed per person rose by 4 percent over the six months, against a flat trend in the teams that kept their old schedule. In the closing survey, 82 percent said they would choose the hybrid schedule again.
+Output held steady, and people were happier. Tickets closed per person rose 4 percent while teams on the old schedule stayed flat, and 82 percent of the pilot group would choose the hybrid schedule again.
 
-The shared office days mattered more than we expected. Teams that agreed on the same three days reported fewer meetings at awkward hours and quicker decisions. Teams that let everyone choose their own days saw little of the benefit, and several asked to change halfway through.
+Shared office days mattered most. Teams that agreed on the same three days had fewer meetings at awkward hours and made decisions faster. New starters found home days lonely, so their first four weeks should be in the office, each with a named buddy.
 
-Not everything worked. New starters found the home days lonely in their first month, and two managers said regular one-to-ones were harder to keep. We recommend that new starters spend their first four weeks in the office, each with a named buddy.
-
-We recommend offering the schedule to every office from 1 February 2027, with each team choosing its own fixed days, and reviewing it again after six months.
+We recommend offering the schedule to every office from 1 February 2027, with each team choosing its own fixed days, and reviewing it after six months.
 `;
 
 const MEETING = `# Product sync, 24 November
@@ -267,6 +265,7 @@ const OKRS = `# 2027 planning: draft OKRs
 
 const min = 60e3, hour = 60 * min, day = 24 * hour;
 // The library shown in the Documents views: folders, pins and recent edits, timed back from NOW.
+// A story's `hide` leaves some out, so a phone's shorter list ends on the screen instead of under its edge.
 const LIBRARY = [
   { id: 'brief', title: 'Checkout redesign', content: BRIEF, folder: 'Projects', pinned: true, ago: 4 * min },
   { id: 'meeting', title: 'Product sync, 24 November', content: MEETING, folder: 'Meetings', pinned: true, ago: 18 * hour },
@@ -280,16 +279,17 @@ const LIBRARY = [
 
 /* ---------------- the stories ---------------- */
 // The Mac's first three: the outline folded away and the page given most of the window, so the page and the Markdown read in a small picture.
-const MAC_BIG = { view: 'split', split: 0.36, outline: false, zoom: 'fit', edSize: 15 };
+// The ribbon is folded away on the Mac (as on the iPad) except where a story shows it, so the page has room to read.
+const MAC_BIG = { view: 'split', split: 0.36, outline: false, zoom: 'fit', edSize: 15, ribbonCollapsed: true };
 // head: the headline (Fraunces), two lines on iPhone and iPad (one on the Mac, where the two run as one line);
 // sub: one line of plain words. Each opens one document, in one state of the app.
 const STORIES = [
   // iPhone
   { dev: 'iphone', file: 'iphone-1-page.png', head: 'Write Markdown.\nSee the page.', sub: 'Plain text becomes a clean, printable page.', doc: 'brief' },
   { dev: 'iphone', file: 'iphone-2-write.png', head: 'Format in\none tap', sub: 'Styles, bold, lists and links from the bar.', doc: 'brief', content: BRIEF_WRITE, act: phoneSelect(2, 'mobile checkout') },
-  { dev: 'iphone', file: 'iphone-3-math.png', head: 'Math and diagrams,\ndrawn for you', sub: 'LaTeX and Mermaid, right on the page.', doc: 'unit', act: scrollPage('#preview p:has(+ h2:nth-of-type(3))') },
+  { dev: 'iphone', file: 'iphone-3-math.png', head: 'Math and diagrams,\ndrawn for you', sub: 'LaTeX and Mermaid, right on the page.', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(3)') },
   { dev: 'iphone', file: 'iphone-4-styles.png', head: 'Style the page\nyour way', sub: 'Five page styles, from clean to manuscript.', doc: 'report', settings: { pageStyle: 'manuscript' } },
-  { dev: 'iphone', file: 'iphone-5-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', act: phoneDocs },
+  { dev: 'iphone', file: 'iphone-5-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', hide: ['onboarding', 'okrs'], act: phoneDocs },
   { dev: 'iphone', file: 'iphone-6-export.png', head: 'Share it as PDF\nor Word', sub: 'Export, print or copy with formatting.', doc: 'brief', act: phoneSheet('share') },
   // iPad
   // (the first three with larger text: the ribbon folded away and the editor at 16 px, as you might set it on a tablet)
@@ -301,17 +301,17 @@ const STORIES = [
   { dev: 'ipad', file: 'ipad-6-export.png', head: 'Share it as PDF\nor Word', sub: 'Export, print or copy with formatting.', doc: 'brief', settings: { view: 'split', split: 0.46 }, act: exportMenu },
   // Mac
   { dev: 'mac', file: 'mac-1-split.png', head: 'Write Markdown. See the page.', sub: 'Plain text on the left, a clean, printable page on the right.', doc: 'brief', settings: { ...MAC_BIG } },
-  { dev: 'mac', file: 'mac-2-styles.png', head: 'Style the page your way', sub: 'Five page styles, from clean to manuscript, on Letter or A4.', doc: 'report', settings: { ...MAC_BIG, ribbonTab: 'layout', pageStyle: 'manuscript' } },
-  { dev: 'mac', file: 'mac-3-math.png', head: 'Math and diagrams, drawn for you', sub: 'LaTeX equations and Mermaid charts, right on the page.', doc: 'unit', settings: { ...MAC_BIG } },
-  { dev: 'mac', file: 'mac-4-files.png', head: 'All your writing, in one place', sub: 'Folders, pins and search across every document.', doc: 'brief', settings: { view: 'split', split: 0.5, outline: true, sideTab: 'docs' } },
-  { dev: 'mac', file: 'mac-5-page.png', head: 'A clean page, ready to print', sub: 'Letter or A4, printed or saved as PDF.', doc: 'brief', settings: { view: 'preview', outline: true, sideTab: 'outline' } },
+  { dev: 'mac', file: 'mac-2-styles.png', head: 'Style the page your way', sub: 'Five page styles, from clean to manuscript, on Letter or A4.', doc: 'report', settings: { ...MAC_BIG, ribbonCollapsed: false, ribbonTab: 'layout', pageStyle: 'manuscript' } },
+  { dev: 'mac', file: 'mac-3-math.png', head: 'Math and diagrams, drawn for you', sub: 'LaTeX equations and Mermaid charts, right on the page.', doc: 'unit', settings: { ...MAC_BIG }, act: scrollPage('#preview h2:nth-of-type(2)') },
+  { dev: 'mac', file: 'mac-4-files.png', head: 'All your writing, in one place', sub: 'Folders, pins and search across every document.', doc: 'brief', settings: { view: 'split', split: 0.5, outline: true, sideTab: 'docs', ribbonCollapsed: true }, hide: ['onboarding'] },
+  { dev: 'mac', file: 'mac-5-page.png', head: 'A clean page, ready to print', sub: 'Letter or A4, printed or saved as PDF.', doc: 'brief', settings: { view: 'preview', outline: true, sideTab: 'outline', ribbonCollapsed: true } },
   { dev: 'mac', file: 'mac-6-export.png', head: 'Share it as PDF or Word', sub: 'Export, print, or copy with formatting into Docs or Mail.', doc: 'brief', settings: { view: 'split', split: 0.44 }, act: exportMenu },
   // Google Play (Android phone, unframed): the same stories as the iPhone's.
   { dev: 'android', out: 'play', file: 'phone-1.png', doc: 'brief' },
   { dev: 'android', out: 'play', file: 'phone-2.png', doc: 'brief', content: BRIEF_WRITE, act: phoneSelect(2, 'mobile checkout') },
-  { dev: 'android', out: 'play', file: 'phone-3.png', doc: 'unit', act: scrollPage('#preview p:has(+ h2:nth-of-type(3))') },
+  { dev: 'android', out: 'play', file: 'phone-3.png', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(3)') },
   { dev: 'android', out: 'play', file: 'phone-4.png', doc: 'report', settings: { pageStyle: 'manuscript' } },
-  { dev: 'android', out: 'play', file: 'phone-5.png', doc: 'brief', act: phoneDocs },
+  { dev: 'android', out: 'play', file: 'phone-5.png', doc: 'brief', hide: ['onboarding', 'okrs'], act: phoneDocs },
   { dev: 'android', out: 'play', file: 'phone-6.png', doc: 'brief', act: phoneSheet('share') },
 ];
 
@@ -347,6 +347,37 @@ function phoneSheet(kind, line) {
 function scrollPage(sel) {
   return async (p) => { await p.evaluate((sel) => { const el = document.querySelector(sel); const c = document.querySelector('#canvas'); if (el && c) c.scrollTop = el.getBoundingClientRect().top - c.getBoundingClientRect().top - 12; }, sel); await p.waitForTimeout(300); };
 }
+// The iPad and Mac pages end at the window's bottom edge: a heading, figure, table row or line of text that the
+// edge would cut in two is left out of the picture (hidden, with what follows it), so no sliver of it shows.
+async function tidyBottom(p) {
+  await p.evaluate(() => {
+    const c = document.querySelector('#canvas'), pv = document.querySelector('#preview');
+    if (!c || !pv) return;
+    const edge = c.getBoundingClientRect().bottom;
+    const blocks = [];
+    for (const el of pv.children) {
+      if (/^(UL|OL)$/.test(el.tagName)) blocks.push(...el.children);
+      else if (el.tagName === 'TABLE' || el.querySelector(':scope > table')) blocks.push(...el.querySelectorAll('tr'));
+      else blocks.push(el);
+    }
+    let cut = false;
+    for (const el of blocks) {
+      const r = el.getBoundingClientRect();
+      if (cut || r.bottom > edge - 2) { cut = true; el.style.visibility = 'hidden'; }
+    }
+    // Nor does a heading or a table's header row stand alone at the bottom without what follows it.
+    const shown = blocks.filter((el) => el.style.visibility !== 'hidden');
+    if (cut) while (shown.length && (/^H[1-6]$/.test(shown.at(-1).tagName) || shown.at(-1).closest('thead'))) shown.pop().style.visibility = 'hidden';
+    for (const t of pv.querySelectorAll('table')) if ([...t.rows].every((r) => r.style.visibility === 'hidden')) (t.parentElement === pv ? t : t.parentElement).style.visibility = 'hidden';
+    // The same for the Markdown: a line the editor's bottom edge cuts is left out.
+    const sc = document.querySelector('.CodeMirror'), bar = document.querySelector('.statusbar');
+    if (sc && sc.offsetParent) {
+      const bottom = Math.min(sc.getBoundingClientRect().bottom, bar && bar.offsetParent ? bar.getBoundingClientRect().top : Infinity);
+      for (const ln of document.querySelectorAll('.CodeMirror-code > *')) if (ln.getBoundingClientRect().bottom > bottom - 2) ln.style.visibility = 'hidden';
+    }
+  });
+  await p.waitForTimeout(100);
+}
 async function phoneDocs(p) { await p.locator('#mBar [data-m="docs"]').click(); await p.waitForTimeout(500); }
 async function sideDocs(p) { await p.locator('.rail-btn[data-rail="docs"]').click(); await p.waitForTimeout(500); }
 async function exportMenu(p) { await p.locator('#exportBtn').click(); await p.waitForTimeout(500); }
@@ -372,7 +403,7 @@ async function capture(story) {
   await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'dark' }] });
   await ctx.clock.setSystemTime(new Date(NOW.time));
   const now = new Date(NOW.time).getTime();
-  const library = LIBRARY.map(({ ago, ...d }) => ({ ...d, ...(d.id === story.doc && story.content ? { content: story.content } : {}), updated: now - ago }));
+  const library = LIBRARY.filter((d) => !(story.hide || []).includes(d.id)).map(({ ago, ...d }) => ({ ...d, ...(d.id === story.doc && story.content ? { content: story.content } : {}), updated: now - ago }));
   await p.addInitScript(([hash, settings, library, current, D, mac, VERSION]) => {
     Object.defineProperty(Navigator.prototype, 'platform', { get: () => D.platform });
     Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => D.touch });
@@ -407,6 +438,7 @@ async function capture(story) {
   await p.waitForFunction(() => document.querySelector('.CodeMirror') && document.querySelector('#page'), null, { timeout: 20000 });
   await p.waitForTimeout(2500); // math, diagrams and fonts
   if (story.act) await story.act(p);
+  if (story.dev === 'ipad' || story.dev === 'mac') await tidyBottom(p);
   if (!D.mobile) await p.mouse.move(D.screen[0] - 1, D.screen[1] - 1);
   await p.waitForTimeout(400);
   const png = await p.screenshot();

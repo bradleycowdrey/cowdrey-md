@@ -82,6 +82,9 @@ Cowdrey.MD 2.1:
 • The new icon in the app's title bar too
 • Diagram labels now fit their boxes, with nothing cut off
 • On iPad, the sidebar dims the page lightly instead of blurring it, so you can still read what's behind
+• Word counts agree: the Documents list, version history and status bar count a document's words the same way
+• On iPad, the Export menu says Share… for Markdown, Word and web page copies, since they go through the share sheet
+• On iPhone the five page styles fit across the Format sheet, and on iPad the status bar's credit line shows in full
 
 **Mac** (What's New for the macOS version):
 
@@ -90,6 +93,7 @@ Cowdrey.MD 2.1:
 • A new app icon in the Cowdrey family style, with MD set in the opening of the C
 • The new icon in the app's title bar too
 • Diagram labels now fit their boxes, with nothing cut off
+• Word counts agree: the Documents list, version history and status bar count a document's words the same way
 
 ## App Review Information
 

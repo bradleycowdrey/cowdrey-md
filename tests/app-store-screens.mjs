@@ -1,5 +1,5 @@
 // App Store screenshots for iPhone (6.9", 1320x2868), iPad (13", 2064x2752) and Mac (2880x1800), dark mode.
-// Each one is the real app (desktop/dist, the offline bundle the apps ship) with a fictional document, framed in a
+// Each one is the real app (desktop/dist, the offline bundle the apps ship) with a made-up business document, framed in a
 // neutral device with a headline, on the Cowdrey family template (tests/store-frame.mjs, a word-for-word copy of the
 // family master in Cowdrey One, design/app-store/store-frame.mjs; Cowdrey.PDF has the same copy). On the Mac the app's
 // window sits at its real point size on the family's MacBook desktop.
@@ -60,7 +60,7 @@ const DEVICES = {
   },
 };
 
-/* ---------------- documents (fictional) ---------------- */
+/* ---------------- documents (made up) ---------------- */
 // Business documents of the kind people write in Markdown: a project plan, meeting notes, unit economics, a report,
 // a client proposal, release notes. The company, the people and the figures are made up. Every date fits the Mac's menu-bar
 // clock (MAC_CLOCK, Wed Nov 25 2026, 9:41 AM), which is also the app's clock while it is captured (NOW below):
@@ -92,7 +92,9 @@ const BRIEF = `# Checkout redesign
 
 \`\`\`mermaid
 flowchart LR
-  A[Cart] --> B[Details] --> C[Payment] --> D[Confirmation]
+  A[Cart] --> B[Details]
+  B --> C[Payment]
+  C --> D[Confirmation]
 \`\`\`
 
 ## Out of scope
@@ -106,7 +108,7 @@ flowchart LR
 | Risk | Likelihood | Plan |
 |:--|:--|:--|
 | Payment provider delay | Medium | Keep the current form as a fallback |
-| Holiday code freeze | High | Ship the API change by 11 Dec |
+| Year-end code freeze | High | Ship the API change by 11 Dec |
 `;
 
 // The same brief while it is written: prose, the scope and a goal (no table syntax in view).
@@ -148,18 +150,20 @@ The months it takes a new customer's gross profit to repay what it cost to win t
 
 $$\\text{Payback} = \\frac{\\text{CAC}}{\\text{ARPA} \\times \\text{Gross margin}}$$
 
-At a CAC of $1,450 and $180 a month per account, payback is about **11 months**.
+At a CAC of $1,450 and $180 a month per account, payback is about **11 months**. Most new customers start with a trial:
+
+\`\`\`mermaid
+flowchart LR
+  A[Lead] --> B[Trial]
+  B --> C[Paid]
+  C --> D[Renewal]
+\`\`\`
 
 ## Revenue forecast
 
 Monthly revenue $R_n$ after $n$ months of growth $g$, from today's $R_0$ of $400K:
 
 $$R_n = R_0 \\, (1 + g)^n$$
-
-\`\`\`mermaid
-flowchart LR
-  A[Lead] --> B[Trial] --> C[Paid] --> D[Renewal]
-\`\`\`
 
 ## By plan
 
@@ -172,7 +176,7 @@ flowchart LR
 **Recommendation:** lead with the Team plan, and raise Starter to $59 from 1 February 2027.
 `;
 
-const PROPOSAL = `# Proposal: support desk migration
+const PROPOSAL = `# Proposal: help desk migration
 
 **Prepared for:** Northwind Retail · **Date:** 20 November 2026
 
@@ -270,7 +274,7 @@ const LIBRARY = [
   { id: 'brief', title: 'Checkout redesign', content: BRIEF, folder: 'Projects', pinned: true, ago: 4 * min },
   { id: 'meeting', title: 'Product sync, 24 November', content: MEETING, folder: 'Meetings', pinned: true, ago: 18 * hour },
   { id: 'unit', title: 'Unit economics, Q4 2026', content: UNIT, folder: 'Finance', ago: 2 * hour },
-  { id: 'proposal', title: 'Proposal: support desk migration', content: PROPOSAL, folder: 'Clients', ago: 5 * day },
+  { id: 'proposal', title: 'Proposal: help desk migration', content: PROPOSAL, folder: 'Clients', ago: 5 * day },
   { id: 'report', title: 'Hybrid work pilot', content: REPORT, folder: 'Reports', ago: 1 * day },
   { id: 'release', title: 'Release notes 4.2', content: RELEASE, folder: 'Engineering', ago: 6 * day },
   { id: 'okrs', title: '2027 planning: draft OKRs', content: OKRS, folder: 'Projects', ago: 8 * day },
@@ -287,8 +291,8 @@ const STORIES = [
   // iPhone
   { dev: 'iphone', file: 'iphone-1-page.png', head: 'Write Markdown.\nSee the page.', sub: 'Plain text becomes a clean, printable page.', doc: 'brief' },
   { dev: 'iphone', file: 'iphone-2-write.png', head: 'Format in\none tap', sub: 'Styles, bold, lists and links from the bar.', doc: 'brief', content: BRIEF_WRITE, act: phoneSelect(2, 'mobile checkout') },
-  { dev: 'iphone', file: 'iphone-3-math.png', head: 'Math and diagrams,\ndrawn for you', sub: 'LaTeX and Mermaid, right on the page.', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(3)') },
-  { dev: 'iphone', file: 'iphone-4-styles.png', head: 'Style the page\nyour way', sub: 'Five page styles, from clean to manuscript.', doc: 'report', settings: { pageStyle: 'manuscript' } },
+  { dev: 'iphone', file: 'iphone-3-math.png', head: 'Math and diagrams,\ndrawn for you', sub: 'LaTeX and Mermaid, right on the page.', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(1)'), tidy: true },
+  { dev: 'iphone', file: 'iphone-4-styles.png', head: 'Style the page\nyour way', sub: 'Five page styles, from clean to manuscript.', doc: 'report', settings: { pageStyle: 'manuscript' }, act: phonePageStyles },
   { dev: 'iphone', file: 'iphone-5-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', hide: ['onboarding', 'okrs'], act: phoneDocs },
   { dev: 'iphone', file: 'iphone-6-export.png', head: 'Share it as PDF\nor Word', sub: 'Export, print or copy with formatting.', doc: 'brief', act: phoneSheet('share') },
   // iPad
@@ -296,20 +300,20 @@ const STORIES = [
   { dev: 'ipad', file: 'ipad-1-split.png', head: 'Write Markdown.\nSee the page.', sub: 'Markdown and the printed page, side by side.', doc: 'brief', settings: { view: 'split', split: 0.46, outline: false, ribbonCollapsed: true, edSize: 16 } },
   { dev: 'ipad', file: 'ipad-2-styles.png', head: 'Style the page\nyour way', sub: 'Five page styles, from clean to manuscript.', doc: 'report', settings: { view: 'split', split: 0.46, outline: false, ribbonTab: 'layout', pageStyle: 'manuscript', edSize: 16 } },
   { dev: 'ipad', file: 'ipad-3-math.png', head: 'Math and diagrams,\ndrawn for you', sub: 'LaTeX and Mermaid, right on the page.', doc: 'unit', settings: { view: 'split', split: 0.46, outline: false, ribbonCollapsed: true, edSize: 16 } },
-  { dev: 'ipad', file: 'ipad-4-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', settings: { view: 'split', split: 0.2 }, act: sideDocs },
+  { dev: 'ipad', file: 'ipad-4-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', settings: { view: 'split', split: 0.2, sideWidth: 310 }, act: sideDocs },
   { dev: 'ipad', file: 'ipad-5-page.png', head: 'A clean page,\nready to print', sub: 'Letter or A4, printed or saved as PDF.', doc: 'brief', settings: { view: 'preview' } },
   { dev: 'ipad', file: 'ipad-6-export.png', head: 'Share it as PDF\nor Word', sub: 'Export, print or copy with formatting.', doc: 'brief', settings: { view: 'split', split: 0.46 }, act: exportMenu },
   // Mac
   { dev: 'mac', file: 'mac-1-split.png', head: 'Write Markdown. See the page.', sub: 'Plain text on the left, a clean, printable page on the right.', doc: 'brief', settings: { ...MAC_BIG } },
   { dev: 'mac', file: 'mac-2-styles.png', head: 'Style the page your way', sub: 'Five page styles, from clean to manuscript, on Letter or A4.', doc: 'report', settings: { ...MAC_BIG, ribbonCollapsed: false, ribbonTab: 'layout', pageStyle: 'manuscript' } },
-  { dev: 'mac', file: 'mac-3-math.png', head: 'Math and diagrams, drawn for you', sub: 'LaTeX equations and Mermaid charts, right on the page.', doc: 'unit', settings: { ...MAC_BIG }, act: scrollPage('#preview h2:nth-of-type(2)') },
-  { dev: 'mac', file: 'mac-4-files.png', head: 'All your writing, in one place', sub: 'Folders, pins and search across every document.', doc: 'brief', settings: { view: 'split', split: 0.5, outline: true, sideTab: 'docs', ribbonCollapsed: true }, hide: ['onboarding'] },
+  { dev: 'mac', file: 'mac-3-math.png', head: 'Math and diagrams, drawn for you', sub: 'LaTeX equations and Mermaid charts, right on the page.', doc: 'unit', settings: { ...MAC_BIG }, act: scrollPage('#preview h2:nth-of-type(1)') },
+  { dev: 'mac', file: 'mac-4-files.png', head: 'All your writing, in one place', sub: 'Folders, pins and search across every document.', doc: 'brief', settings: { view: 'split', split: 0.5, outline: true, sideTab: 'docs', ribbonCollapsed: true, sideWidth: 340 }, hide: ['onboarding'] },
   { dev: 'mac', file: 'mac-5-page.png', head: 'A clean page, ready to print', sub: 'Letter or A4, printed or saved as PDF.', doc: 'brief', settings: { view: 'preview', outline: true, sideTab: 'outline', ribbonCollapsed: true } },
   { dev: 'mac', file: 'mac-6-export.png', head: 'Share it as PDF or Word', sub: 'Export, print, or copy with formatting into Docs or Mail.', doc: 'brief', settings: { view: 'split', split: 0.44 }, act: exportMenu },
   // Google Play (Android phone, unframed): the same stories as the iPhone's.
   { dev: 'android', out: 'play', file: 'phone-1.png', doc: 'brief' },
   { dev: 'android', out: 'play', file: 'phone-2.png', doc: 'brief', content: BRIEF_WRITE, act: phoneSelect(2, 'mobile checkout') },
-  { dev: 'android', out: 'play', file: 'phone-3.png', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(3)') },
+  { dev: 'android', out: 'play', file: 'phone-3.png', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(2)'), tidy: true },
   { dev: 'android', out: 'play', file: 'phone-4.png', doc: 'report', settings: { pageStyle: 'manuscript' } },
   { dev: 'android', out: 'play', file: 'phone-5.png', doc: 'brief', hide: ['onboarding', 'okrs'], act: phoneDocs },
   { dev: 'android', out: 'play', file: 'phone-6.png', doc: 'brief', act: phoneSheet('share') },
@@ -344,16 +348,28 @@ function phoneSheet(kind, line) {
     await p.waitForTimeout(500);
   };
 }
+// Scrolls the page so the element sits just below the top of what can be seen: on a phone the page runs under the
+// document toolbar, so that is measured from the toolbar's bottom edge, and nothing above the element peeks out.
 function scrollPage(sel) {
-  return async (p) => { await p.evaluate((sel) => { const el = document.querySelector(sel); const c = document.querySelector('#canvas'); if (el && c) c.scrollTop = el.getBoundingClientRect().top - c.getBoundingClientRect().top - 12; }, sel); await p.waitForTimeout(300); };
+  return async (p) => {
+    await p.evaluate((sel) => {
+      const el = document.querySelector(sel), c = document.querySelector('#canvas'), bar = document.querySelector('#mBar');
+      if (!el || !c) return;
+      const top = Math.max(c.getBoundingClientRect().top, bar && bar.offsetParent ? bar.getBoundingClientRect().bottom : 0);
+      c.scrollTop += el.getBoundingClientRect().top - top - 12;
+    }, sel);
+    await p.waitForTimeout(300);
+  };
 }
-// The iPad and Mac pages end at the window's bottom edge: a heading, figure, table row or line of text that the
+// The iPad and Mac pages (and the iPhone's math page) end at the window's bottom edge: a heading, figure, table row or line of text that the
 // edge would cut in two is left out of the picture (hidden, with what follows it), so no sliver of it shows.
 async function tidyBottom(p) {
   await p.evaluate(() => {
     const c = document.querySelector('#canvas'), pv = document.querySelector('#preview');
     if (!c || !pv) return;
-    const edge = c.getBoundingClientRect().bottom;
+    // (on a phone, the Edit button's top edge: nothing is half hidden behind it)
+    const fab = document.querySelector('#mEdit');
+    const edge = Math.min(c.getBoundingClientRect().bottom, fab && fab.getClientRects().length ? fab.getBoundingClientRect().top - 8 : Infinity);
     const blocks = [];
     for (const el of pv.children) {
       if (/^(UL|OL)$/.test(el.tagName)) blocks.push(...el.children);
@@ -373,10 +389,31 @@ async function tidyBottom(p) {
     const sc = document.querySelector('.CodeMirror'), bar = document.querySelector('.statusbar');
     if (sc && sc.offsetParent) {
       const bottom = Math.min(sc.getBoundingClientRect().bottom, bar && bar.offsetParent ? bar.getBoundingClientRect().top : Infinity);
-      for (const ln of document.querySelectorAll('.CodeMirror-code > *')) if (ln.getBoundingClientRect().bottom > bottom - 2) ln.style.visibility = 'hidden';
+      const lines = [...document.querySelectorAll('.CodeMirror-code > *')];
+      for (const ln of lines) if (ln.getBoundingClientRect().bottom > bottom - 2) ln.style.visibility = 'hidden';
+      // Nor does the Markdown end on a heading, a blank line or a code block whose closing fence is out of sight.
+      const cm = sc.CodeMirror, top = sc.getBoundingClientRect().top;
+      const seen = lines.filter((ln) => ln.style.visibility !== 'hidden' && ln.getBoundingClientRect().bottom > top)
+        .map((el) => ({ el, n: cm.lineAtHeight(el.getBoundingClientRect().top + 1, 'window') }));
+      const fence = (n) => /^\s*(```|~~~)/.test(cm.getLine(n));
+      const last = seen.length ? seen.at(-1).n : -1;
+      let open = -1;
+      for (let n = 0; n <= last; n++) if (fence(n)) open = open < 0 ? n : -1;
+      if (open >= 0) while (seen.length && seen.at(-1).n >= open) seen.pop().el.style.visibility = 'hidden';
+      while (seen.length && (!cm.getLine(seen.at(-1).n).trim() || /^#{1,6}\s/.test(cm.getLine(seen.at(-1).n)))) seen.pop().el.style.visibility = 'hidden';
     }
   });
   await p.waitForTimeout(100);
+}
+// The Format sheet's Page tab, its five page-style cards scrolled so the chosen one (Manuscript) is in view.
+async function phonePageStyles(p) {
+  // (the toolbar's Format button, which shows while editing, pressed here while the page is read)
+  await p.evaluate(() => document.querySelector('#mBar [data-m="format"]').click());
+  await p.waitForTimeout(400);
+  await p.locator('#mSheetTabs [data-mtab="page"]').click();
+  await p.waitForTimeout(400);
+  await p.evaluate(() => { const on = document.querySelector('.m-card[aria-pressed="true"]'); if (on) on.scrollIntoView({ inline: 'end', block: 'nearest' }); });
+  await p.waitForTimeout(300);
 }
 async function phoneDocs(p) { await p.locator('#mBar [data-m="docs"]').click(); await p.waitForTimeout(500); }
 async function sideDocs(p) { await p.locator('.rail-btn[data-rail="docs"]').click(); await p.waitForTimeout(500); }
@@ -438,7 +475,7 @@ async function capture(story) {
   await p.waitForFunction(() => document.querySelector('.CodeMirror') && document.querySelector('#page'), null, { timeout: 20000 });
   await p.waitForTimeout(2500); // math, diagrams and fonts
   if (story.act) await story.act(p);
-  if (story.dev === 'ipad' || story.dev === 'mac') await tidyBottom(p);
+  if (story.dev === 'ipad' || story.dev === 'mac' || story.tidy) await tidyBottom(p);
   if (!D.mobile) await p.mouse.move(D.screen[0] - 1, D.screen[1] - 1);
   await p.waitForTimeout(400);
   const png = await p.screenshot();

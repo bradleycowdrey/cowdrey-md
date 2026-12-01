@@ -54,5 +54,7 @@
         "mac-6-export.png"
       ]
     }
-  }
+  },
+  "submitForReview": "2.1.0",
+  "submitForReviewMac": "2.1.0"
 }

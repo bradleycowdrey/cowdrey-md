@@ -10,7 +10,8 @@ With --build-only (after each iPhone build) it only sets the version number and 
 macOS (same app record, universal purchase): listing.json's "mac" section gives the Mac text differences and the
 APP_DESKTOP screenshots. The MAC_OS version gets its text, screenshots and newest processed macOS build, and is
 submitted only when listing.json's submitForReviewMac names the exact version. --mac-build-only (after a Mac App
-Store build) only sets the macOS version number and attaches the build.
+Store build) sets the macOS version number and attaches the build; when submitForReviewMac names this version it also
+fills in the Mac text and screenshots and submits the Mac version.
 If listing.json names a version in withdrawFromReview, that exact version is first taken out of App Review.
 
 Each step runs on its own and reports what happened, so one refusal doesn't stop the rest.
@@ -506,7 +507,9 @@ def mac_listing(build_only=False):
         return
     step('macOS: version number and copyright')(version_fields.raw)(mv)
     step('macOS: build: newest processed macOS upload of this version')(attach_build.raw)(mv, 'MAC_OS', 45 if build_only else 2)
-    if build_only:
+    # After a Mac App Store upload, go on to fill in and submit the Mac version only when listing.json's
+    # submitForReviewMac names this exact version; otherwise the upload just attaches its build.
+    if build_only and L.get('submitForReviewMac') != VERSION:
         return
     mloc = version_localization(mv)
     step('macOS: description, keywords, promotional text, URLs')(version_text.raw)(mloc, M)
@@ -554,14 +557,16 @@ if ios_state in LOCKED and not L.get('withdrawFromReview'):
     print(f'iOS: version {VERSION} is {ios_state}, so the iOS version and the shared app information are left as they are.')
 else:
     content_rights()
+    withdraw_from_review()
+    # The version comes first: App Store Connect makes an editable copy of the app information only once a new
+    # version exists. Before that, the only app information is the live one, and Apple refuses every edit to it.
+    v = editable_version()
     info = editable_app_info()
     category(info)
     info_text(info)
     age_rating(info)
     price()
     availability()
-    withdraw_from_review()
-    v = editable_version()
     version_fields(v)
     attach_build(v)
     loc = version_localization(v)

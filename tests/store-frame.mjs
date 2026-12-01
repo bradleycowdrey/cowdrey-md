@@ -211,7 +211,7 @@ export async function compose(browser, kind, story, theme, fonts) {
 }
 
 // ---------------- the Mac desktop the MacBook shows ----------------
-// desktop(browser, { theme, app, windows, extras, menuExtra, clock, dock, fonts }) -> a 3024 x 1964 RGB PNG: the
+// desktop(browser, { theme, app, menus, windows, extras, menuExtra, clock, dock, fonts }) -> a 3024 x 1964 RGB PNG: the
 // whole screen of a 14" MacBook Pro (1512 x 982 pt at 2x), the same on every app: a wallpaper in the app's hue
 // (lighter than the page's ground, so the screen reads as a screen), the macOS menu bar (32 pt, dark-mode white
 // type: the Apple menu, the app's name in bold, File Edit View Window Help; on the right the app's menu-bar extra if
@@ -225,6 +225,7 @@ export async function compose(browser, kind, story, theme, fonts) {
 //     scale (default 1): windows are shown at their real point size (capture at 2x); a window narrower than 600 pt
 //     may be enlarged up to 1.5x (scale 1 to 1.5) so it reads; any other scale is refused.
 //   extras: [{ png, x, y, w, h, radius }] widgets on the desktop under the windows (radius in points, default 22).
+//   menus: the app's own menu titles after its name, as its real menu bar shows them (default File Edit View Window Help).
 //   menuExtra: { text, icon } the app's menu-bar item, e.g. { text: '55° · 13°', icon: 'sun' }; icon is 'sun',
 //     an <svg> string drawn in white (currentColor) or a PNG Buffer.
 //   clock: MAC_CLOCK by default, the same on every app; apps do not pass their own, with one exception: an app
@@ -330,7 +331,7 @@ body { position: relative; -webkit-font-smoothing: antialiased; background: ${wa
 .dock i { position: absolute; left: 37px; bottom: 2px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.9); }
 </style></head><body>
 ${extras}${windows}${dock}
-<div class="bar"><span class="apple">${APPLE}</span><span class="menus"><b>${esc(o.app)}</b>${['File', 'Edit', 'View', 'Window', 'Help'].map((m) => `<span>${m}</span>`).join('')}</span>
+<div class="bar"><span class="apple">${APPLE}</span><span class="menus"><b>${esc(o.app)}</b>${(o.menus || ['File', 'Edit', 'View', 'Window', 'Help']).map((m) => `<span>${esc(m)}</span>`).join('')}</span>
   <span class="right">${extra}<span class="st wifi">${ICONS.wifi}</span><span class="st batt">${ICONS.battery}</span><span class="st cc">${ICONS.control}</span>
   <span class="st" style="white-space:pre">${esc(o.clock ?? MAC_CLOCK)}</span></span></div>
 </body></html>`;

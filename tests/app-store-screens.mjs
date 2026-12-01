@@ -159,6 +159,8 @@ flowchart LR
   C --> D[Renewal]
 \`\`\`
 
+Last quarter, 31% of trials became paying accounts, and 88% of those renewed.
+
 ## Revenue forecast
 
 Monthly revenue $R_n$ after $n$ months of growth $g$, from today's $R_0$ of $400K:
@@ -293,29 +295,29 @@ const STORIES = [
   { dev: 'iphone', file: 'iphone-2-write.png', head: 'Format in\none tap', sub: 'Styles, bold, lists and links from the bar.', doc: 'brief', content: BRIEF_WRITE, act: phoneSelect(2, 'mobile checkout') },
   { dev: 'iphone', file: 'iphone-3-math.png', head: 'Math and diagrams,\ndrawn for you', sub: 'LaTeX and Mermaid, right on the page.', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(1)'), tidy: true },
   { dev: 'iphone', file: 'iphone-4-styles.png', head: 'Style the page\nyour way', sub: 'Five page styles, from clean to manuscript.', doc: 'report', settings: { pageStyle: 'manuscript' }, act: phonePageStyles },
-  { dev: 'iphone', file: 'iphone-5-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', hide: ['onboarding', 'okrs'], act: phoneDocs },
+  { dev: 'iphone', file: 'iphone-5-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', hide: ['onboarding', 'okrs'], blur: true, act: phoneDocs },
   { dev: 'iphone', file: 'iphone-6-export.png', head: 'Share it as PDF\nor Word', sub: 'Export, print or copy with formatting.', doc: 'brief', act: phoneSheet('share') },
   // iPad
   // (the first three with larger text: the ribbon folded away and the editor at 16 px, as you might set it on a tablet)
-  { dev: 'ipad', file: 'ipad-1-split.png', head: 'Write Markdown.\nSee the page.', sub: 'Markdown and the printed page, side by side.', doc: 'brief', settings: { view: 'split', split: 0.46, outline: false, ribbonCollapsed: true, edSize: 16 } },
+  { dev: 'ipad', file: 'ipad-1-split.png', head: 'Write Markdown.\nSee the page.', sub: 'Markdown and the printed page, side by side.', doc: 'brief', settings: { view: 'split', split: 0.42, outline: false, ribbonCollapsed: true, edSize: 16 } },
   { dev: 'ipad', file: 'ipad-2-styles.png', head: 'Style the page\nyour way', sub: 'Five page styles, from clean to manuscript.', doc: 'report', settings: { view: 'split', split: 0.46, outline: false, ribbonTab: 'layout', pageStyle: 'manuscript', edSize: 16 } },
   { dev: 'ipad', file: 'ipad-3-math.png', head: 'Math and diagrams,\ndrawn for you', sub: 'LaTeX and Mermaid, right on the page.', doc: 'unit', settings: { view: 'split', split: 0.46, outline: false, ribbonCollapsed: true, edSize: 16 } },
-  { dev: 'ipad', file: 'ipad-4-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', settings: { view: 'split', split: 0.2, sideWidth: 310 }, act: sideDocs },
+  { dev: 'ipad', file: 'ipad-4-files.png', head: 'All your writing,\nin one place', sub: 'Folders, pins and search across everything.', doc: 'brief', settings: { view: 'split', split: 0.3, sideWidth: 310 }, act: sideDocs },
   { dev: 'ipad', file: 'ipad-5-page.png', head: 'A clean page,\nready to print', sub: 'Letter or A4, printed or saved as PDF.', doc: 'brief', settings: { view: 'preview' } },
-  { dev: 'ipad', file: 'ipad-6-export.png', head: 'Share it as PDF\nor Word', sub: 'Export, print or copy with formatting.', doc: 'brief', settings: { view: 'split', split: 0.46 }, act: exportMenu },
+  { dev: 'ipad', file: 'ipad-6-export.png', head: 'Share it as PDF\nor Word', sub: 'Export, print or copy with formatting.', doc: 'brief', settings: { view: 'split', split: 0.42 }, act: exportMenu },
   // Mac
   { dev: 'mac', file: 'mac-1-split.png', head: 'Write Markdown. See the page.', sub: 'Plain text on the left, a clean, printable page on the right.', doc: 'brief', settings: { ...MAC_BIG } },
   { dev: 'mac', file: 'mac-2-styles.png', head: 'Style the page your way', sub: 'Five page styles, from clean to manuscript, on Letter or A4.', doc: 'report', settings: { ...MAC_BIG, ribbonCollapsed: false, ribbonTab: 'layout', pageStyle: 'manuscript' } },
   { dev: 'mac', file: 'mac-3-math.png', head: 'Math and diagrams, drawn for you', sub: 'LaTeX equations and Mermaid charts, right on the page.', doc: 'unit', settings: { ...MAC_BIG }, act: scrollPage('#preview h2:nth-of-type(1)') },
-  { dev: 'mac', file: 'mac-4-files.png', head: 'All your writing, in one place', sub: 'Folders, pins and search across every document.', doc: 'brief', settings: { view: 'split', split: 0.5, outline: true, sideTab: 'docs', ribbonCollapsed: true, sideWidth: 340 }, hide: ['onboarding'] },
+  { dev: 'mac', file: 'mac-4-files.png', head: 'All your writing, in one place', sub: 'Folders, pins and search across every document.', doc: 'brief', settings: { view: 'split', outline: true, sideTab: 'docs', ribbonCollapsed: true, sideWidth: 340, split: 0.36 }, hide: ['onboarding'] },
   { dev: 'mac', file: 'mac-5-page.png', head: 'A clean page, ready to print', sub: 'Letter or A4, printed or saved as PDF.', doc: 'brief', settings: { view: 'preview', outline: true, sideTab: 'outline', ribbonCollapsed: true } },
   { dev: 'mac', file: 'mac-6-export.png', head: 'Share it as PDF or Word', sub: 'Export, print, or copy with formatting into Docs or Mail.', doc: 'brief', settings: { view: 'split', split: 0.44 }, act: exportMenu },
   // Google Play (Android phone, unframed): the same stories as the iPhone's.
   { dev: 'android', out: 'play', file: 'phone-1.png', doc: 'brief' },
   { dev: 'android', out: 'play', file: 'phone-2.png', doc: 'brief', content: BRIEF_WRITE, act: phoneSelect(2, 'mobile checkout') },
-  { dev: 'android', out: 'play', file: 'phone-3.png', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(2)'), tidy: true },
+  { dev: 'android', out: 'play', file: 'phone-3.png', doc: 'unit', act: scrollPage('#preview h2:nth-of-type(1)'), tidy: true },
   { dev: 'android', out: 'play', file: 'phone-4.png', doc: 'report', settings: { pageStyle: 'manuscript' } },
-  { dev: 'android', out: 'play', file: 'phone-5.png', doc: 'brief', hide: ['onboarding', 'okrs'], act: phoneDocs },
+  { dev: 'android', out: 'play', file: 'phone-5.png', doc: 'brief', hide: ['onboarding', 'okrs'], blur: true, act: phoneDocs },
   { dev: 'android', out: 'play', file: 'phone-6.png', doc: 'brief', act: phoneSheet('share') },
 ];
 
@@ -407,8 +409,11 @@ async function tidyBottom(p) {
 }
 // The Format sheet's Page tab, its five page-style cards scrolled so the chosen one (Manuscript) is in view.
 async function phonePageStyles(p) {
-  // (the toolbar's Format button, which shows while editing, pressed here while the page is read)
-  await p.evaluate(() => document.querySelector('#mBar [data-m="format"]').click());
+  // As a user gets there: Edit, then the toolbar's Format button (shown while editing), then its Page tab.
+  await p.locator('#mEdit').click();
+  await p.evaluate(() => { const cm = document.querySelector('.CodeMirror').CodeMirror; cm.scrollTo(0, 0); cm.setCursor({ line: 0, ch: 0 }); });
+  await p.waitForTimeout(300);
+  await p.locator('#mBar [data-m="format"]').click();
   await p.waitForTimeout(400);
   await p.locator('#mSheetTabs [data-mtab="page"]').click();
   await p.waitForTimeout(400);
@@ -437,7 +442,8 @@ async function capture(story) {
   if (D.inset) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: D.inset });
   // Reduce Transparency (an iOS and macOS accessibility setting): sheets dim the page instead of blurring it,
   // so the page behind stays readable in a small picture.
-  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }, { name: 'prefers-color-scheme', value: 'dark' }] });
+  // (story.blur: the system default, the page behind the phone's document list blurred, so no words of it show at its edge)
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: story.blur ? 'no-preference' : 'reduce' }, { name: 'prefers-color-scheme', value: 'dark' }] });
   await ctx.clock.setSystemTime(new Date(NOW.time));
   const now = new Date(NOW.time).getTime();
   const library = LIBRARY.filter((d) => !(story.hide || []).includes(d.id)).map(({ ago, ...d }) => ({ ...d, ...(d.id === story.doc && story.content ? { content: story.content } : {}), updated: now - ago }));
@@ -489,11 +495,13 @@ async function capture(story) {
 // iPhone and iPad: every headline in the set is two lines (lines: 2, so the iPhone sits at the two-line height).
 // The Mac: one headline line; the window at its real point size on the family desktop (the menu bar with the app's
 // name and MAC_CLOCK, the Dock hidden) with the template's title bar, and that desktop on the MacBook.
+// The Mac app's native menu bar (src/app.js MENUS, with Window put before Help by desktop/src-tauri/src/lib.rs set_menu).
+const MAC_MENUS = ['File', 'Edit', 'View', 'Insert', 'Format', 'Tools', 'Window', 'Help'];
 async function compose(story, png) {
   if (story.dev === 'android') return png; // Google Play's pictures are the bare screen
   if (story.dev !== 'mac') return frame(browser, story.dev, { ...story, png, title: 'Cowdrey.MD', lines: 2 }, THEMES.md, FONTS);
   const D = DEVICES.mac;
-  const screen = await desktop(browser, { theme: THEMES.md, app: 'Cowdrey.MD', fonts: FONTS,
+  const screen = await desktop(browser, { theme: THEMES.md, app: 'Cowdrey.MD', menus: MAC_MENUS, fonts: FONTS,
     windows: [{ png, w: D.screen[0], h: D.screen[1] + D.titlebar, chrome: 'window' }] });
   return frame(browser, 'mac', { head: story.head.replace(/\n/g, ' '), sub: story.sub, device: 'macbook', png: screen, file: story.file }, THEMES.md, FONTS);
 }

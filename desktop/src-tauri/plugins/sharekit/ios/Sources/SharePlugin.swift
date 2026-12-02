@@ -259,39 +259,14 @@ class SharePlugin: Plugin {
 
   // MARK: printing and PDF
 
-  /// iOS prints a web view at the width it has on screen, centred between the margins, so on a phone the
-  /// margins came out wider than chosen. This renderer lays the pages out on paper made smaller by the ratio
-  /// of the width between the margins to the web view's width, then draws them scaled back up to the real
-  /// paper: the text runs from margin to margin, the way it does on a Mac.
-  final class ScaledRenderer: UIPrintPageRenderer {
-    var scale: CGFloat = 1
-    private func shrink(_ r: CGRect) -> CGRect {
-      return CGRect(x: r.origin.x / scale, y: r.origin.y / scale, width: r.width / scale, height: r.height / scale)
-    }
-    override var paperRect: CGRect { return shrink(super.paperRect) }
-    override var printableRect: CGRect { return shrink(super.printableRect) }
-    override func drawPage(at pageIndex: Int, in rect: CGRect) {
-      guard scale != 1, let c = UIGraphicsGetCurrentContext() else {
-        super.drawPage(at: pageIndex, in: rect)
-        return
-      }
-      c.saveGState()
-      c.scaleBy(x: scale, y: scale)
-      super.drawPage(at: pageIndex, in: shrink(rect))
-      c.restoreGState()
-    }
-  }
-
+  /// The page's margins. iOS centres the page between the left and right insets and lays it out 1.25 times
+  /// wider than the space left by the page's own CSS @page margins, drawn at full size. So the side margins
+  /// come from the page (app.js, printPageCss, works them out for this) and the insets here are top and bottom.
   private func renderer(_ args: PageOptions) -> UIPrintPageRenderer {
     let formatter = self.webview.viewPrintFormatter()
     let m = CGFloat(args.margin ?? 72)
-    let between = CGFloat(args.width ?? 612) - 2 * m
-    let viewWidth = self.webview.bounds.width
-    let r = ScaledRenderer()
-    // Only ever scaled up, for a web view narrower than the space between the margins (iPhone).
-    if viewWidth > 0 && between > viewWidth { r.scale = between / viewWidth }
-    let inset = m / r.scale
-    formatter.perPageContentInsets = UIEdgeInsets(top: inset, left: inset, bottom: inset, right: inset)
+    formatter.perPageContentInsets = UIEdgeInsets(top: m, left: 0, bottom: m, right: 0)
+    let r = UIPrintPageRenderer()
     r.addPrintFormatter(formatter, startingAtPageAt: 0)
     return r
   }

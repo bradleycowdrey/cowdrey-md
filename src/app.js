@@ -2104,15 +2104,9 @@ function printPageCss() {
   const m = (MARGINS[S.margins] || 96) / 96;
   let el = $('#printPageCss');
   if (!el) { el = document.createElement('style'); el.id = 'printPageCss'; document.head.appendChild(el); }
-  // iPhone and iPad: the print formatter lays the page out 1.25 times wider than the space between the @page
-  // side margins, at full size, centred on the paper. These side margins make that exactly the width between the
-  // chosen margins; the native side adds the top and bottom ones (SharePlugin.swift).
-  let margin = `${m}in`;
-  if (MOBILE_APP && !ANDROID_APP) {
-    const w = PAPER_PT[S.pageSize === 'a4' ? 'a4' : 'letter'][0];
-    const side = (w - (w - 2 * m * 72) / 1.25) / 2;
-    margin = `0 ${+side.toFixed(2)}pt`;
-  }
+  // iPhone and iPad: the print formatter takes the side margins from @page and the top and bottom ones from the
+  // native insets (SharePlugin.swift); given both, it combined them into wider side margins than chosen.
+  const margin = MOBILE_APP && !ANDROID_APP ? `0 ${m}in` : `${m}in`;
   el.textContent = `@page { size: ${size}; margin: ${margin}; } @media print { .page { padding: 0 !important; } }`;
 }
 // While a page prints, the window's title is the document's: browsers name the PDF after it, and Android's PDF

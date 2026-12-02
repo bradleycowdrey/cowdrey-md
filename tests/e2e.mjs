@@ -1527,8 +1527,8 @@ await test('Print and PDF: the page prints alone at the chosen paper size; Save 
   let nat = await P.evaluate(() => window.__native);
   eq(nat.map((n) => n[0]), ['savePdf'], 'Save PDF asks the app to save it');
   eq([nat[0][1].name, nat[0][1].title, nat[0][1].width, nat[0][1].height, nat[0][1].margin], ['Site visit.pdf', 'Site visit', 612, 792, 72], 'name, paper and margins');
-  // iPhone and iPad: the side margins are set on the page so the formatter's 1.25x layout spans the chosen margins
-  ok((await P.evaluate(() => document.querySelector('#printPageCss').textContent)).includes('margin: 0 118.8pt'), 'iPhone @page side margins for 1in');
+  // iPhone and iPad: the side margins come from @page, top and bottom from the native insets
+  ok((await P.evaluate(() => document.querySelector('#printPageCss').textContent)).includes('margin: 0 1in;'), 'iPhone @page side margins');
   eq(await P.textContent('#toast'), 'Saved Site visit.pdf');
   await P.evaluate(() => { window.__native.length = 0; window.__cancel = true; document.querySelector('#toast').textContent = ''; });
   await P.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(P, 300);

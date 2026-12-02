@@ -259,9 +259,8 @@ class SharePlugin: Plugin {
 
   // MARK: printing and PDF
 
-  /// The page's margins. iOS centres the page between the left and right insets and lays it out 1.25 times
-  /// wider than the space left by the page's own CSS @page margins, drawn at full size. So the side margins
-  /// come from the page (app.js, printPageCss, works them out for this) and the insets here are top and bottom.
+  /// The page's margins: the side ones come from the page's CSS @page rule (app.js, printPageCss), the top and
+  /// bottom ones from these insets. With side insets as well, iOS combined the two into wider side margins.
   private func renderer(_ args: PageOptions) -> UIPrintPageRenderer {
     let formatter = self.webview.viewPrintFormatter()
     let m = CGFloat(args.margin ?? 72)

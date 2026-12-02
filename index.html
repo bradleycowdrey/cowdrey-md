@@ -868,6 +868,8 @@ kbd.k { font-family: var(--font-mono); font-size: 11.5px; background: var(--chro
   .page-wrap { width: auto !important; height: auto !important; }
   .page { position: static !important; transform: none !important; box-shadow: none !important; width: auto !important; background: #fff !important; }
   .m-bar, .m-keys, .m-sheet, .m-scrim, .m-fab, .toast, .popover, .findbar, .no-docs, dialog { display: none !important; }
+  /* The bar behind the status bar (body::before, fixed at the top) would cover the top of every printed page. */
+  body::before { display: none !important; }
   .app[data-mobile="on"] .preview-pane { display: block !important; }
   .app[data-mobile="on"] .editor-pane { display: none !important; }
   /* Paper is white whatever the app theme: print with the light page colours. */
@@ -3534,9 +3536,25 @@ const PAPER_PT = { letter: [612, 792], a4: [595.28, 841.89] };
 function printPageCss() {
   const size = S.pageSize === 'a4' ? 'A4' : 'letter';
   const m = (MARGINS[S.margins] || 96) / 96;
+  // iPhone and iPad print the web view at its own width (the screen's), centred, so a narrow phone screen gave
+  // wider margins than chosen. There the page is laid out at the width between the chosen margins instead
+  // (1 CSS pixel prints as 1 point).
+  let wide = '';
+  if (MOBILE_APP && !ANDROID_APP) {
+    const w = Math.floor(PAPER_PT[S.pageSize === 'a4' ? 'a4' : 'letter'][0] - 2 * m * 72);
+    wide = ` html, body, .app, .workspace, .panes, .preview-pane, .canvas, .page-wrap, .page { width: ${w}px !important; min-width: ${w}px !important; max-width: none !important; }`;
+  }
   let el = $('#printPageCss');
   if (!el) { el = document.createElement('style'); el.id = 'printPageCss'; document.head.appendChild(el); }
-  el.textContent = `@page { size: ${size}; margin: ${m}in; } @media print { .page { padding: 0 !important; } }`;
+  el.textContent = `@page { size: ${size}; margin: ${m}in; } @media print { .page { padding: 0 !important; }${wide} }`;
+}
+// While a page prints, the window's title is the document's: browsers name the PDF after it, and Android's PDF
+// carries it as its title. Returns a function that puts the app's title back.
+let appTitle = null;
+function printTitle(d) {
+  if (appTitle === null) appTitle = document.title;
+  document.title = (d && d.title) || appTitle;
+  return () => { if (appTitle !== null) { document.title = appTitle; appTitle = null; } };
 }
 // Paper size and margins for the native PDF and print code, in points.
 function pageArgs(d) {
@@ -3554,16 +3572,27 @@ async function preparePrint() {
 async function printDoc(pdf) {
   const d = cur(); if (!d || inArtifact()) return;
   await preparePrint();
+  const restore = printTitle(d);
   if (TAURI) {
     try { await TAURI.core.invoke('print_page'); } catch (e) { toast(`Could not print: ${e}`); }
+    finally { restore(); }
     return;
   }
   if (MOBILE_APP) {
     try { await nativeCall(pdf ? 'exportPdf' : 'printPage', pageArgs(d)); }
     catch (e) { if (!/cancel/i.test(String(e))) toast(`Could not ${pdf ? 'make the PDF' : 'print'}: ${e}`); }
+    finally { restore(); }
     return;
   }
+  browserPrint(restore);
+}
+// The browser's print dialog; the title goes back once it closes.
+function browserPrint(restore) {
+  let done = false;
+  const back = () => { if (!done) { done = true; restore(); } };
+  addEventListener('afterprint', back, { once: true });
   window.print();
+  setTimeout(back, 1000);
 }
 // Save as PDF…: a PDF of the page, at the chosen paper size and margins, saved where you choose.
 // The Mac app writes it straight to the file picked in its Save panel; iPhone and iPad save to Files; Android
@@ -3588,15 +3617,17 @@ async function savePdf(path) {
   }
   if (MOBILE_APP) {
     await preparePrint();
+    const restore = printTitle(d);
     try {
       const r = await nativeCall('savePdf', { ...pageArgs(d), name });
       toast(`Saved ${(r && r.name) || name}`);
       return (r && r.name) || name;
     } catch (e) { if (!/cancel/i.test(String(e))) toast(`Could not save the PDF: ${e}`); return null; }
+    finally { restore(); }
   }
   await preparePrint();
   toast('Choose Save as PDF in the print dialog');
-  window.print();
+  browserPrint(printTitle(d));
   return null;
 }
 // Native features of the iPhone, iPad and Android apps (see plugins/sharekit).

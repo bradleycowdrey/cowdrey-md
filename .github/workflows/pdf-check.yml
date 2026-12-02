@@ -193,12 +193,32 @@ jobs:
               P=$(find "$DATA/tmp" -name '*.pdf' 2>/dev/null | head -1 || true)
               echo "PDF made for Files: ${P#$DATA/}" | tee -a "$OUT/ios.log"
               [[ -n "$P" ]] && cp "$P" "$OUT/ios-save.pdf"
+              # Tap Save in the Files panel through the Simulator's accessibility, then look for the saved copy in
+              # On My iPhone. If macOS doesn't allow the click here, say so and go on.
+              osascript -e 'tell application "Simulator" to activate' > /dev/null 2>&1 || true
+              sleep 2
+              CLICK=$(osascript -e 'tell application "System Events" to tell process "Simulator"
+                set b to (first UI element of (entire contents of window 1) whose (role is "AXButton" and (name is "Save" or description is "Save")))
+                click b
+                return "clicked Save"
+              end tell' 2>&1 || true)
+              echo "Files panel: $CLICK" | tee -a "$OUT/ios.log"
+              sleep 8
+              xcrun simctl io "$DEV" screenshot "$OUT/ios-savePdf-after.png" > /dev/null 2>&1
+              DEVDATA="$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data"
+              S=$(find "$DEVDATA" -path '*File Provider Storage*' -name '*.pdf' 2>/dev/null | head -1 || true)
+              echo "saved in On My iPhone: ${S##*/File Provider Storage/}" | tee -a "$OUT/ios.log"
+              [[ -n "$S" ]] && cp "$S" "$OUT/ios-saved-in-files.pdf"
             fi
             xcrun simctl terminate "$DEV" com.bradcowdrey.cowdreymd || true
             sleep 2
           done
           set -o pipefail
-          python3 .github/scripts/pdf_facts.py "$OUT/ios-save.pdf" "$OUT/ios-save" --expect-pages 1 --paper 612x792 2>&1 | tee -a "$OUT/ios-result.txt"
+          python3 .github/scripts/pdf_facts.py "$OUT/ios-save.pdf" "$OUT/ios-save" --expect-pages 1 --paper 612x792 --margin 72 2>&1 | tee -a "$OUT/ios-result.txt"
+          if [[ -f "$OUT/ios-saved-in-files.pdf" ]]; then
+            echo "-- the copy saved in On My iPhone:" | tee -a "$OUT/ios-result.txt"
+            python3 .github/scripts/pdf_facts.py "$OUT/ios-saved-in-files.pdf" "$OUT/ios-files" --expect-pages 1 --paper 612x792 --margin 72 2>&1 | tee -a "$OUT/ios-result.txt" || true
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -268,7 +288,7 @@ jobs:
         run: |
           python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 pillow || python3 -m pip install --quiet pypdf pypdfium2 pillow
           set -o pipefail
-          python3 .github/scripts/pdf_facts.py "$RUNNER_TEMP/out/smoke/saved.pdf" "$RUNNER_TEMP/out/android-save" --expect-pages 1 --paper 612x792 2>&1 | tee "$RUNNER_TEMP/out/android-result.txt"
+          python3 .github/scripts/pdf_facts.py "$RUNNER_TEMP/out/smoke/saved.pdf" "$RUNNER_TEMP/out/android-save" --expect-pages 1 --paper 612x792 --margin 72 2>&1 | tee "$RUNNER_TEMP/out/android-result.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

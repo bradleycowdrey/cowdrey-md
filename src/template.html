@@ -508,6 +508,8 @@ kbd.k { font-family: var(--font-mono); font-size: 11.5px; background: var(--chro
   .page-wrap { width: auto !important; height: auto !important; }
   .page { position: static !important; transform: none !important; box-shadow: none !important; width: auto !important; background: #fff !important; }
   .m-bar, .m-keys, .m-sheet, .m-scrim, .m-fab, .toast, .popover, .findbar, .no-docs, dialog { display: none !important; }
+  /* The bar behind the status bar (body::before, fixed at the top) would cover the top of every printed page. */
+  body::before { display: none !important; }
   .app[data-mobile="on"] .preview-pane { display: block !important; }
   .app[data-mobile="on"] .editor-pane { display: none !important; }
   /* Paper is white whatever the app theme: print with the light page colours. */

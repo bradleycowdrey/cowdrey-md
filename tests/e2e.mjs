@@ -1464,8 +1464,9 @@ print('---'); print(z.read('word/document.xml').decode())`, out]).toString();
   eq(Q.errors, []); await Q.ctx.close();
 });
 await test('Print and PDF: the page prints alone at the chosen paper size; Save as PDF saves a file on every platform', async () => {
-  const Q = await newPage({ init: () => { window.__printed = 0; window.print = () => { window.__printed++; }; } });
+  const Q = await newPage({ init: () => { window.__printed = 0; window.print = () => { window.__printed++; window.__printTitle = document.title; }; } });
   eq(await Q.evaluate(() => ['print', 'exportPdf'].map((id) => window.__cowdreyTest.label(id))), ['Print…', 'Save as PDF…'], 'web labels');
+  const docTitle = await Q.evaluate(() => document.querySelector('#docTitle').value);
   eq(await Q.evaluate(() => window.__cowdreyTest.hidden('sharePdf')), true, 'no Share PDF on the web');
   await Q.evaluate(() => window.__cowdreyTest.run('print')); await settle(Q, 200);
   eq(await Q.evaluate(() => window.__printed), 1, 'the browser prints');
@@ -1473,6 +1474,9 @@ await test('Print and PDF: the page prints alone at the chosen paper size; Save 
   // Save as PDF in a browser: the print dialog, with a note to choose Save as PDF there
   await Q.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(Q, 200);
   eq(await Q.evaluate(() => window.__printed), 2, 'Save as PDF opens the print dialog in a browser');
+  eq(await Q.evaluate(() => window.__printTitle), docTitle, 'the browser names the PDF after the document');
+  await settle(Q, 1200);
+  eq(await Q.evaluate(() => document.title), 'Cowdrey.MD', 'the app title comes back');
   ok((await Q.textContent('#toast')).includes('Save as PDF'), 'says to choose Save as PDF');
   // the export menu lists Save as PDF and Print
   await Q.click('#exportBtn'); await settle(Q, 150);
@@ -1480,6 +1484,7 @@ await test('Print and PDF: the page prints alone at the chosen paper size; Save 
   await Q.keyboard.press('Escape');
   await Q.emulateMedia({ media: 'print' });
   eq(await Q.evaluate(() => ['.ribbon', '.sidebar', '.editor-pane', '.statusbar'].map((s) => getComputedStyle(document.querySelector(s)).display)), ['none', 'none', 'none', 'none'], 'only the page prints');
+  eq(await Q.evaluate(() => getComputedStyle(document.body, '::before').display), 'none', 'the bar behind the status bar does not print over the page');
   eq(Q.errors, []); await Q.ctx.close();
   // The Mac app: Save as PDF asks where, then writes the PDF itself (no print dialog); Print opens the print dialog
   const M = await newPage({ init: () => {
@@ -1522,6 +1527,8 @@ await test('Print and PDF: the page prints alone at the chosen paper size; Save 
   let nat = await P.evaluate(() => window.__native);
   eq(nat.map((n) => n[0]), ['savePdf'], 'Save PDF asks the app to save it');
   eq([nat[0][1].name, nat[0][1].title, nat[0][1].width, nat[0][1].height, nat[0][1].margin], ['Site visit.pdf', 'Site visit', 612, 792, 72], 'name, paper and margins');
+  // iPhone and iPad print the web view at its own width: the page is laid out between the chosen margins instead
+  ok((await P.evaluate(() => document.querySelector('#printPageCss').textContent)).includes('width: 468px !important'), 'iPhone page width for print: 8.5in less two 1in margins');
   eq(await P.textContent('#toast'), 'Saved Site visit.pdf');
   await P.evaluate(() => { window.__native.length = 0; window.__cancel = true; document.querySelector('#toast').textContent = ''; });
   await P.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(P, 300);

@@ -1,0 +1,34 @@
+[1m[92m   Compiling[0m muda v0.20.0
+[1m[92m   Compiling[0m window-vibrancy v0.8.1
+[1m[92m   Compiling[0m rfd v0.16.0
+[1m[92m   Compiling[0m tauri-runtime v2.12.2
+[1m[92m   Compiling[0m tauri-runtime-wry v2.12.2
+[1m[92m   Compiling[0m tauri v2.12.4
+[1m[92m   Compiling[0m tauri-plugin-fs v2.7.1
+[1m[92m   Compiling[0m tauri-plugin-opener v2.7.2
+[1m[92m   Compiling[0m tauri-plugin-dialog v2.8.3
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 40.53s
+       Built application at: /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/debug/cowdrey-md
+    Bundling Cowdrey.MD.app (/Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/debug/bundle/macos/Cowdrey.MD.app)
+    Finished 1 bundle at:
+        /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/debug/bundle/macos/Cowdrey.MD.app (35.65 MiB)
+
+bundle: src-tauri/target/debug/bundle/macos/Cowdrey.MD.app
+src-tauri/target/debug/bundle/macos/Cowdrey.MD.app: replacing existing signature
+Executable=/Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/debug/bundle/macos/Cowdrey.MD.app/Contents/MacOS/cowdrey-md
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.bookmarks.app-scope
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.files.user-selected.read-write
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.print
+	[Value]
+		[Bool] true

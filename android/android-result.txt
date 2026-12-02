@@ -1,0 +1,8 @@
+pages: 4
+page sizes (points): [(612.0, 792.0)]
+PDF title: 'Welcome to Cowdrey.MD'; made by: 'Chromium' / 'Skia/PDF m124'
+extractable words: 360
+first text: TITLE Welcome to Cowdrey.MD AUTHOR Bradley Cowdrey TAGS [markdown, editor, guide] Welcome to Cowdrey.MD Hello! Iʼm Cowdrey.MD, a Markdown editor made by Bradley Cowdrey at bradcowdrey.com. Tap Edit to write
+leftmost text at x = 72.0 pt
+drew 4 page(s) as /home/runner/work/_temp/out/android-save-pN.png
+PDF: PASS

@@ -1,0 +1,24 @@
+Ignoring wrong pointing object 11 0 (offset 0)
+Ignoring wrong pointing object 13 0 (offset 0)
+Ignoring wrong pointing object 16 0 (offset 0)
+Ignoring wrong pointing object 28 0 (offset 0)
+Ignoring wrong pointing object 31 0 (offset 0)
+Ignoring wrong pointing object 33 0 (offset 0)
+Ignoring wrong pointing object 35 0 (offset 0)
+Ignoring wrong pointing object 37 0 (offset 0)
+Ignoring wrong pointing object 39 0 (offset 0)
+Ignoring wrong pointing object 41 0 (offset 0)
+Ignoring wrong pointing object 52 0 (offset 0)
+Ignoring wrong pointing object 58 0 (offset 0)
+Ignoring wrong pointing object 62 0 (offset 0)
+Ignoring wrong pointing object 66 0 (offset 0)
+Ignoring wrong pointing object 68 0 (offset 0)
+Ignoring wrong pointing object 70 0 (offset 0)
+pages: 4
+page sizes (points): [(612.0, 792.0)]
+PDF title: 'Welcome to Cowdrey.MD'; made by: 'Cowdrey.MD' / 'iOS Version 26.5 (Build 23F77) Quartz PDFContext'
+extractable words: 378
+first text: TITLE Welcome to Cowdrey.MD AUTHOR Bradley Cowdrey TAG S [markdown, editor, guide] Welcome to Cowdrey.MD Hello! Iʼm Cowdrey.MD, a Markdown editor made by Bradley Cowdrey at bradcowdrey.com. Tap Edit to
+leftmost text at x = 72.0 pt
+drew 4 page(s) as /Users/runner/work/_temp/out/ios-save-pN.png
+PDF: PASS

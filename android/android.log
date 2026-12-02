@@ -1,0 +1,85 @@
+info: downloading component rust-std
+Generating Android Studio project...
+        Info "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri" relative to "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/android/cowdrey_md" is "../../../"
+victory: Project generated successfully!
+    Make cool apps! 🌻 🐕 🎉
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: struct `FolderFile` is never constructed[0m
+  [1m[94m--> [0msrc/lib.rs:94:8
+   [1m[94m|[0m
+[1m[94m94[0m [1m[94m|[0m struct FolderFile {
+   [1m[94m|[0m        [1m[33m^^^^^^^^^^[0m
+
+[1m[33mwarning[0m[1m: struct `FolderListing` is never constructed[0m
+   [1m[94m--> [0msrc/lib.rs:100:8
+    [1m[94m|[0m
+[1m[94m100[0m [1m[94m|[0m struct FolderListing {
+    [1m[94m|[0m        [1m[33m^^^^^^^^^^^^^[0m
+
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.12.4/mobile/android/src/main/java/app/tauri/AppPlugin.kt:35:37 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.12.4/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:125:5 'fun onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.12.4/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:130:5 'fun onRestart(): Unit' is deprecated. use onRestart(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.12.4/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:135:5 'fun onPause(): Unit' is deprecated. use onPause(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.12.4/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:140:5 'fun onResume(): Unit' is deprecated. use onResume(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.12.4/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:145:5 'fun onStop(): Unit' is deprecated. use onStop(activity: AppCompatActivity) instead.
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.12.4/mobile/android/src/main/java/app/tauri/plugin/PluginHandle.kt:159:22 Java type mismatch: inferred type is 'Class<in CapturedType(*)!>?', but 'Class<*>' was expected.
+Supplied consumer proguard configuration does not exist: /home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/plugins/sharekit/android/consumer-rules.pro
+w: file:///home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/android/app/src/main/java/com/bradcowdrey/cowdreymd/generated/RustWebView.kt:26:18 'var databaseEnabled: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/android/app/src/main/java/com/bradcowdrey/cowdreymd/generated/WryActivity.kt:66:46 'fun onBackPressed(): Unit' is deprecated. This method has been deprecated in favor of using the
+      {@link OnBackPressedDispatcher} via {@link #getOnBackPressedDispatcher()}.
+      The OnBackPressedDispatcher controls how back button events are dispatched
+      to one or more {@link OnBackPressedCallback} objects.
+[1m[33mwarning[0m: `cowdrey-md` (lib) generated 3 warnings
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 1m 10s
+[1m[32m        Info[0m symlinking lib "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/x86_64-linux-android/release/libcowdrey_md_lib.so" in jniLibs dir "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/android/app/src/main/jniLibs/x86_64"
+[1m[32m        Info[0m "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/x86_64-linux-android/release/libcowdrey_md_lib.so" requires shared lib "libandroid.so"
+[1m[32m        Info[0m "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/x86_64-linux-android/release/libcowdrey_md_lib.so" requires shared lib "libdl.so"
+[1m[32m        Info[0m "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/x86_64-linux-android/release/libcowdrey_md_lib.so" requires shared lib "liblog.so"
+[1m[32m        Info[0m "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/x86_64-linux-android/release/libcowdrey_md_lib.so" requires shared lib "libm.so"
+[1m[32m        Info[0m "/home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/x86_64-linux-android/release/libcowdrey_md_lib.so" requires shared lib "libc.so"
+Configuration cache entry stored.
+    Finished 1 APK at:
+        /home/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 3212 ms
+installed
+installed version: versionName=2.1.1
+args: [-p, com.bradcowdrey.cowdreymd, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.bradcowdrey.cowdreymd"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.bradcowdrey.cowdreymd"
+data="android.intent.category.LAUNCHER"
+launched
+screenshot 1-first-launch
+tapped "I agree" (Button)
+screenshot 2-reading-view
+tapped "Edit"
+screenshot 3-editing
+screenshot 4-after-back
+Night mode: yes
+screenshot 5-dark
+Night mode: no
+args: [-p, com.bradcowdrey.cowdreymd, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.bradcowdrey.cowdreymd"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.bradcowdrey.cowdreymd"
+data="android.intent.category.LAUNCHER"
+tapped "Share or export"
+tapped "Save PDF…" (Button)
+screenshot 6-save-pdf-picker
+tapped "Save" (Button)
+screenshot 7-after-save-pdf
+saved PDF: Welcome to Cowdrey.MD.pdf (314209 bytes)
+app still running: yes

@@ -1,0 +1,25 @@
+note: saved /Users/runner/work/_temp/Quarterly operating review.pdf
+Ignoring wrong pointing object 7 0 (offset 0)
+Ignoring wrong pointing object 11 0 (offset 0)
+Ignoring wrong pointing object 13 0 (offset 0)
+pages: 6
+page sizes (points): [(612.0, 792.0)]
+PDF title: 'Quarterly operating review'; made by: 'Cowdrey.MD' / 'macOS Version 26.7.2 (Build 25G332) Quartz PDFContext'
+extractable words: 976
+first text: Quarterly operating review Northwind Supply, third quarter. Prepared for the board. Measure Q2 Q3 Change Revenue $1.82M $2.07M +13.7% Gross margin 41.2% 43.5% +2.3 pts Active customers 312 341 +29
+leftmost text at x = 72.0 pt
+drew 4 page(s) as /Users/runner/work/_temp/out/mac-direct-pN.png
+PDF: PASS
+sandboxed: yes, it has a container
+note: saved /Users/runner/Library/Containers/com.bradcowdrey.cowdreymd/Data/tmp/qa.pdf
+Ignoring wrong pointing object 7 0 (offset 0)
+Ignoring wrong pointing object 11 0 (offset 0)
+Ignoring wrong pointing object 13 0 (offset 0)
+pages: 6
+page sizes (points): [(612.0, 792.0)]
+PDF title: 'Quarterly operating review'; made by: 'Cowdrey.MD' / 'macOS Version 26.7.2 (Build 25G332) Quartz PDFContext'
+extractable words: 976
+first text: Quarterly operating review Northwind Supply, third quarter. Prepared for the board. Measure Q2 Q3 Change Revenue $1.82M $2.07M +13.7% Gross margin 41.2% 43.5% +2.3 pts Active customers 312 341 +29
+leftmost text at x = 72.0 pt
+drew 4 page(s) as /Users/runner/work/_temp/out/mac-appstore-pN.png
+PDF: PASS

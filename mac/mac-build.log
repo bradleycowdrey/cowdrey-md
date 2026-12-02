@@ -1,0 +1,15 @@
+[1m[92m   Compiling[0m tao v0.37.1
+[1m[92m   Compiling[0m window-vibrancy v0.8.1
+[1m[92m   Compiling[0m muda v0.20.0
+[1m[92m   Compiling[0m objc2-osa-kit v0.3.2
+[1m[92m   Compiling[0m osakit v0.3.1
+[1m[92m   Compiling[0m rfd v0.16.0
+[1m[92m   Compiling[0m tauri-runtime v2.12.2
+[1m[92m   Compiling[0m tauri-runtime-wry v2.12.2
+[1m[92m   Compiling[0m tauri v2.12.4
+[1m[92m   Compiling[0m tauri-plugin-fs v2.7.1
+[1m[92m   Compiling[0m tauri-plugin-updater v2.14.0
+[1m[92m   Compiling[0m tauri-plugin-opener v2.7.2
+[1m[92m   Compiling[0m tauri-plugin-process v2.4.0
+[1m[92m   Compiling[0m tauri-plugin-dialog v2.8.3
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 46.49s

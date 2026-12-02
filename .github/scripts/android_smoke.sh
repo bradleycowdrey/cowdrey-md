@@ -44,6 +44,9 @@ shot 5-dark
 adb shell cmd uimode night no
 sleep 3
 # Save PDF: the share sheet's Save PDF… opens the system "Save to" picker; save it in Downloads.
+# (Back above may have left the app: bring it to the front again first.)
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 8
+dismiss
 tap "Share or export"
 tap "Save PDF…" Button || tap "Save PDF…"
 sleep 4

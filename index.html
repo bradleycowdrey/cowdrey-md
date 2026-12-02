@@ -5059,7 +5059,10 @@ window.__cowdreyQA = (kind, arg) => {
 // several-page business document, saved straight to the given path, then a note beside it saying how it went.
 async function qaSavePdf(path) {
   if (!TAURI || !path) return;
-  const chart = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200"><rect width="480" height="200" fill="#f4f6fa"/><rect x="40" y="110" width="70" height="70" fill="#2f6fde"/><rect x="150" y="80" width="70" height="100" fill="#2f6fde"/><rect x="260" y="50" width="70" height="130" fill="#2f6fde"/><rect x="370" y="30" width="70" height="150" fill="#1d4fb8"/></svg>');
+  const cv = document.createElement('canvas'); cv.width = 480; cv.height = 200;
+  const g = cv.getContext('2d'); g.fillStyle = '#f4f6fa'; g.fillRect(0, 0, 480, 200); g.fillStyle = '#2f6fde';
+  [[40, 110], [150, 80], [260, 50], [370, 30]].forEach(([x, y]) => g.fillRect(x, y, 70, 180 - y));
+  const chart = cv.toDataURL('image/png');
   const topics = ['Revenue', 'Gross margin', 'Customers', 'Operations', 'Hiring', 'Cash and runway', 'Risks', 'Next quarter'];
   const para = (t) => `${t} moved in line with the plan agreed in July. The team reviewed each account, compared it with the forecast and recorded the reasons for every difference larger than five percent, so the board can see what changed and why. Actions are owned by a named person and due before the next review.`;
   const md = `# Quarterly operating review\n\nNorthwind Supply, third quarter. Prepared for the board.\n\n![Revenue by month](${chart})\n\n| Measure | Q2 | Q3 | Change |\n| --- | ---: | ---: | ---: |\n| Revenue | $1.82M | $2.07M | +13.7% |\n| Gross margin | 41.2% | 43.5% | +2.3 pts |\n| Active customers | 312 | 341 | +29 |\n| Payback (months) | 14 | 12 | -2 |\n\nContribution margin is $m = \\frac{R - V}{R}$ for revenue $R$ and variable cost $V$.\n\n`

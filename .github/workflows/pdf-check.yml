@@ -78,7 +78,7 @@ jobs:
         run: |
           npm ci
           node build.mjs
-          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 || python3 -m pip install --quiet pypdf pypdfium2
+          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 pillow || python3 -m pip install --quiet pypdf pypdfium2 pillow
       - name: Direct-download build (with the qa feature) saves a PDF
         working-directory: desktop/src-tauri
         run: |
@@ -116,13 +116,12 @@ jobs:
           BIN=$(find "$APPB/Contents/MacOS" -type f -perm -u+x | head -1)
           COWDREY_QA_PDF=container "$BIN" > "$OUT/mac-appstore-app.log" 2>&1 &
           APP=$!
-          C="$HOME/Library/Containers/com.bradcowdrey.cowdreymd/Data/tmp"
-          for i in $(seq 1 90); do F=$(find "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" -name 'qa.pdf.done' 2>/dev/null | head -1); [[ -n "$F" ]] && break; sleep 2; done
+          for i in $(seq 1 90); do F=$(find "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" -name 'qa.pdf.done' 2>/dev/null | head -1 || true); [[ -n "$F" ]] && break; sleep 2; done
           sleep 1; screencapture -x "$OUT/mac-appstore-screen.png" || true
           kill $APP 2>/dev/null || true
           echo "sandboxed: $( [[ -d "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" ]] && echo yes, it has a container || echo NO container)" | tee -a "$OUT/mac-result.txt"
           echo "note: $(cat "$F" 2>/dev/null || echo 'no note: the page never finished')" | tee -a "$OUT/mac-result.txt"
-          P=$(find "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" -name 'qa.pdf' 2>/dev/null | head -1)
+          P=$(find "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" -name 'qa.pdf' 2>/dev/null | head -1 || true)
           [[ -n "$P" ]] && cp "$P" "$OUT/mac-appstore.pdf"
           python3 "$GITHUB_WORKSPACE/.github/scripts/pdf_facts.py" "$OUT/mac-appstore.pdf" "$OUT/mac-appstore" --expect-pages 2 --paper 612x792 --margin 72 --title "Quarterly operating review" 2>&1 | tee -a "$OUT/mac-result.txt"
       - uses: actions/upload-artifact@v4
@@ -162,7 +161,7 @@ jobs:
         run: |
           npm ci
           node build.mjs
-          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 || python3 -m pip install --quiet pypdf pypdfium2
+          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 pillow || python3 -m pip install --quiet pypdf pypdfium2 pillow
           npx tauri ios init --ci 2>&1 | tail -5 | tee -a "$RUNNER_TEMP/out/ios.log"
           npx tauri ios build --target aarch64-sim --debug --ci 2>&1 | tail -60 | tee -a "$RUNNER_TEMP/out/ios.log" || true
           APP=$(find src-tauri/gen/apple -type d -name '*.app' | grep -i simulator | head -1)
@@ -191,13 +190,14 @@ jobs:
             echo "photographed $k" | tee -a "$OUT/ios.log"
             if [[ $k == savePdf ]]; then
               DATA=$(xcrun simctl get_app_container "$DEV" com.bradcowdrey.cowdreymd data)
-              P=$(find "$DATA/tmp" -name '*.pdf' 2>/dev/null | head -1)
+              P=$(find "$DATA/tmp" -name '*.pdf' 2>/dev/null | head -1 || true)
               echo "PDF made for Files: ${P#$DATA/}" | tee -a "$OUT/ios.log"
               [[ -n "$P" ]] && cp "$P" "$OUT/ios-save.pdf"
             fi
             xcrun simctl terminate "$DEV" com.bradcowdrey.cowdreymd || true
             sleep 2
           done
+          set -o pipefail
           python3 .github/scripts/pdf_facts.py "$OUT/ios-save.pdf" "$OUT/ios-save" --expect-pages 1 --paper 612x792 2>&1 | tee -a "$OUT/ios-result.txt"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -266,7 +266,8 @@ jobs:
       - name: Check the saved PDF
         if: always()
         run: |
-          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 || python3 -m pip install --quiet pypdf pypdfium2
+          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 pillow || python3 -m pip install --quiet pypdf pypdfium2 pillow
+          set -o pipefail
           python3 .github/scripts/pdf_facts.py "$RUNNER_TEMP/out/smoke/saved.pdf" "$RUNNER_TEMP/out/android-save" --expect-pages 1 --paper 612x792 2>&1 | tee "$RUNNER_TEMP/out/android-result.txt"
       - uses: actions/upload-artifact@v4
         if: always()

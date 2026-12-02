@@ -198,9 +198,26 @@ jobs:
               osascript -e 'tell application "Simulator" to activate' > /dev/null 2>&1 || true
               sleep 2
               CLICK=$(osascript -e 'tell application "System Events" to tell process "Simulator"
-                set b to (first UI element of (entire contents of window 1) whose (role is "AXButton" and (name is "Save" or description is "Save")))
-                click b
-                return "clicked Save"
+                set els to entire contents of window 1
+                set seen to {}
+                repeat with e in els
+                  try
+                    set n to ""
+                    try
+                      set n to (name of e) as text
+                    end try
+                    set d to ""
+                    try
+                      set d to (description of e) as text
+                    end try
+                    if n is "Save" or d is "Save" then
+                      click e
+                      return "clicked Save"
+                    end if
+                    if (count of seen) < 40 and (n is not "" or d is not "") then set end of seen to (n & "/" & d)
+                  end try
+                end repeat
+                return "no Save button among " & (count of els) & " elements: " & (seen as text)
               end tell' 2>&1 || true)
               echo "Files panel: $CLICK" | tee -a "$OUT/ios.log"
               sleep 8

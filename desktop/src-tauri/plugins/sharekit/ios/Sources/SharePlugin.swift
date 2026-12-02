@@ -268,9 +268,38 @@ class SharePlugin: Plugin {
     return r
   }
 
+  /// iOS prints a web view at the width it has on screen, centred between the margins, so on a phone the
+  /// margins came out wider than chosen. For the print, the web view is given the width between the margins
+  /// (one point per CSS pixel), and its own width back afterwards.
+  private func atPrintWidth(_ args: PageOptions, _ body: @escaping (_ restore: @escaping () -> Void) -> Void) {
+    let m = CGFloat(args.margin ?? 72)
+    let width = CGFloat(args.width ?? 612) - 2 * m
+    let old = self.webview.frame
+    if width <= 0 || abs(old.width - width) < 1 {
+      body({})
+      return
+    }
+    var f = old
+    f.size.width = width
+    f.origin.x = old.origin.x + (old.width - width) / 2
+    self.webview.frame = f
+    self.webview.setNeedsLayout()
+    self.webview.layoutIfNeeded()
+    var restored = false
+    let restore = { [weak self] in
+      guard let self = self, !restored else { return }
+      restored = true
+      self.webview.frame = old
+    }
+    // Let the page lay itself out again at the new width before it is drawn.
+    self.webview.evaluateJavaScript("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(document.body.scrollWidth))))") { _, _ in
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { body(restore) }
+    }
+  }
+
   @objc func printPage(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(PageOptions.self)
-    DispatchQueue.main.async {
+    DispatchQueue.main.async { self.atPrintWidth(args) { restore in
       let info = UIPrintInfo(dictionary: nil)
       info.outputType = .general
       info.jobName = args.title ?? "Document"
@@ -278,6 +307,7 @@ class SharePlugin: Plugin {
       pc.printInfo = info
       pc.printPageRenderer = self.renderer(args)
       let done: UIPrintInteractionController.CompletionHandler = { [weak self] _, completed, error in
+        restore()
         self?.closeOverlay()
         if let error = error {
           invoke.reject(error.localizedDescription)
@@ -288,6 +318,7 @@ class SharePlugin: Plugin {
         }
       }
       guard let from = self.overlayController() else {
+        restore()
         invoke.reject("Nothing to present the print panel from")
         return
       }
@@ -296,7 +327,7 @@ class SharePlugin: Plugin {
       } else {
         pc.present(animated: true, completionHandler: done)
       }
-    }
+    } }
   }
 
   /// The page as it prints, as a PDF file in the temporary folder, named after the document.
@@ -330,24 +361,28 @@ class SharePlugin: Plugin {
   /// Share PDF…: the PDF through the share sheet.
   @objc func exportPdf(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(PageOptions.self)
-    DispatchQueue.main.async {
+    DispatchQueue.main.async { self.atPrintWidth(args) { restore in
       do {
         let url = try self.makePdf(args)
+        restore()
         self.present([url], position: args.position, invoke: invoke)
       } catch {
+        restore()
         invoke.reject(error.localizedDescription)
       }
-    }
+    } }
   }
 
   /// Save PDF…: the PDF saved to a folder chosen in Files (On My iPhone, iCloud Drive or another provider).
   @objc func savePdf(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(PageOptions.self)
-    DispatchQueue.main.async {
+    DispatchQueue.main.async { self.atPrintWidth(args) { restore in
       let url: URL
       do {
         url = try self.makePdf(args)
+        restore()
       } catch {
+        restore()
         invoke.reject(error.localizedDescription)
         return
       }
@@ -360,7 +395,7 @@ class SharePlugin: Plugin {
         }
         invoke.resolve(["name": saved.lastPathComponent])
       }
-    }
+    } }
   }
 
   // MARK: files and folders

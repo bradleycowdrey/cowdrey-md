@@ -55,7 +55,7 @@ def main():
     if xs:
         left = min(x for x in xs if x > 0) if any(x > 0 for x in xs) else min(xs)
         print(f'leftmost text at x = {left:.1f} pt')
-        if a.margin is not None and not (a.margin - 8 <= left <= a.margin + 30):
+        if a.margin is not None and not (a.margin - 8 <= left <= a.margin + 8):
             problems.append(f'left margin {left:.1f} pt, expected about {a.margin} pt')
     try:
         import pypdfium2 as pdfium

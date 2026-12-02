@@ -3527,17 +3527,9 @@ const PAPER_PT = { letter: [612, 792], a4: [595.28, 841.89] };
 function printPageCss() {
   const size = S.pageSize === 'a4' ? 'A4' : 'letter';
   const m = (MARGINS[S.margins] || 96) / 96;
-  // iPhone and iPad print the web view at its own width (the screen's), centred, so a narrow phone screen gave
-  // wider margins than chosen. There the page is laid out at the width between the chosen margins instead
-  // (1 CSS pixel prints as 1 point).
-  let wide = '';
-  if (MOBILE_APP && !ANDROID_APP) {
-    const w = Math.floor(PAPER_PT[S.pageSize === 'a4' ? 'a4' : 'letter'][0] - 2 * m * 72);
-    wide = ` html, body, .app, .workspace, .panes, .preview-pane, .canvas, .page-wrap, .page { width: ${w}px !important; min-width: ${w}px !important; max-width: none !important; }`;
-  }
   let el = $('#printPageCss');
   if (!el) { el = document.createElement('style'); el.id = 'printPageCss'; document.head.appendChild(el); }
-  el.textContent = `@page { size: ${size}; margin: ${m}in; } @media print { .page { padding: 0 !important; }${wide} }`;
+  el.textContent = `@page { size: ${size}; margin: ${m}in; } @media print { .page { padding: 0 !important; } }`;
 }
 // While a page prints, the window's title is the document's: browsers name the PDF after it, and Android's PDF
 // carries it as its title. Returns a function that puts the app's title back.

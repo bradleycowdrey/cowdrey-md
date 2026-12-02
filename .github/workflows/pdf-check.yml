@@ -1,0 +1,297 @@
+name: Save as PDF check
+
+# Checks Save as PDF on every platform before 2.1.1 goes to main. It runs only for pushes to the save-pdf-2.1.1
+# branch, uses no secrets, signs nothing for distribution and uploads nothing to Apple, Google or GitHub Releases.
+# The results (logs, the PDFs each platform made, page pictures and screenshots) go on the pdf-check-log branch,
+# readable with git fetch.
+on:
+  push:
+    branches: [save-pdf-2.1.1]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-check
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web app tests, and the Rust code compiles
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install the app's libraries
+        working-directory: desktop
+        run: npm ci
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Check index.html is built from src/
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 build.py
+          git diff --exit-code index.html artifact.html 2>&1 | tee "$RUNNER_TEMP/out/web-build.log"
+      - name: Run the tests
+        run: |
+          set -o pipefail
+          node tests/e2e.mjs 2>&1 | tee "$RUNNER_TEMP/out/web-tests.log"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - name: The Rust code compiles on Linux too
+        run: |
+          set -o pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev > /dev/null
+          (cd desktop && node build.mjs) && (cd desktop/src-tauri && cargo check 2>&1 | tail -20) | tee "$RUNNER_TEMP/out/linux-check.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web
+          path: ${{ runner.temp }}/out
+
+  mac:
+    name: Mac app saves a PDF (direct and sandboxed App Store builds)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+          key: pdf-check-mac
+      - name: Install build tools and libraries
+        working-directory: desktop
+        run: |
+          npm ci
+          node build.mjs
+          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 || python3 -m pip install --quiet pypdf pypdfium2
+      - name: Direct-download build (with the qa feature) saves a PDF
+        working-directory: desktop/src-tauri
+        run: |
+          set -o pipefail
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          cargo build --features qa 2>&1 | tail -15 | tee "$OUT/mac-build.log"
+          PDF="$RUNNER_TEMP/Quarterly operating review.pdf"
+          COWDREY_QA_PDF="$PDF" ./target/debug/cowdrey-md > "$OUT/mac-app.log" 2>&1 &
+          APP=$!
+          for i in $(seq 1 90); do [[ -f "$PDF.done" ]] && break; sleep 2; done
+          sleep 1; screencapture -x "$OUT/mac-screen.png" || true
+          kill $APP 2>/dev/null || true
+          echo "note: $(cat "$PDF.done" 2>/dev/null || echo 'no note: the page never finished')" | tee -a "$OUT/mac-result.txt"
+          [[ -f "$PDF" ]] && cp "$PDF" "$OUT/mac-direct.pdf"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/pdf_facts.py" "$OUT/mac-direct.pdf" "$OUT/mac-direct" --expect-pages 2 --paper 612x792 --margin 72 --title "Quarterly operating review" 2>&1 | tee -a "$OUT/mac-result.txt"
+      - name: Sandboxed App Store build (with the qa feature) saves a PDF
+        working-directory: desktop
+        run: |
+          set -o pipefail
+          OUT="$RUNNER_TEMP/out"
+          npx tauri build --debug --bundles app --config src-tauri/tauri.appstore.conf.json -- --no-default-features --features app-store,qa 2>&1 | tail -15 | tee "$OUT/mac-appstore-build.log"
+          APPB=$(find src-tauri/target/debug/bundle/macos -maxdepth 1 -name '*.app' | head -1)
+          echo "bundle: $APPB" | tee -a "$OUT/mac-appstore-build.log"
+          # The App Store entitlements, minus the two that need Apple's provisioning profile (team and app ID).
+          python3 - <<'PY'
+          import plistlib
+          e = plistlib.load(open('src-tauri/AppStore.entitlements', 'rb'))
+          for k in ('com.apple.application-identifier', 'com.apple.developer.team-identifier'):
+              e.pop(k, None)
+          plistlib.dump(e, open('/tmp/qa.entitlements', 'wb'))
+          print('entitlements:', sorted(e))
+          PY
+          codesign --force --deep --sign - --entitlements /tmp/qa.entitlements "$APPB" 2>&1 | tee -a "$OUT/mac-appstore-build.log"
+          codesign -d --entitlements - "$APPB" 2>&1 | tail -20 | tee -a "$OUT/mac-appstore-build.log"
+          BIN=$(find "$APPB/Contents/MacOS" -type f -perm -u+x | head -1)
+          COWDREY_QA_PDF=container "$BIN" > "$OUT/mac-appstore-app.log" 2>&1 &
+          APP=$!
+          C="$HOME/Library/Containers/com.bradcowdrey.cowdreymd/Data/tmp"
+          for i in $(seq 1 90); do F=$(find "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" -name 'qa.pdf.done' 2>/dev/null | head -1); [[ -n "$F" ]] && break; sleep 2; done
+          sleep 1; screencapture -x "$OUT/mac-appstore-screen.png" || true
+          kill $APP 2>/dev/null || true
+          echo "sandboxed: $( [[ -d "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" ]] && echo yes, it has a container || echo NO container)" | tee -a "$OUT/mac-result.txt"
+          echo "note: $(cat "$F" 2>/dev/null || echo 'no note: the page never finished')" | tee -a "$OUT/mac-result.txt"
+          P=$(find "$HOME/Library/Containers/com.bradcowdrey.cowdreymd" -name 'qa.pdf' 2>/dev/null | head -1)
+          [[ -n "$P" ]] && cp "$P" "$OUT/mac-appstore.pdf"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/pdf_facts.py" "$OUT/mac-appstore.pdf" "$OUT/mac-appstore" --expect-pages 2 --paper 612x792 --margin 72 --title "Quarterly operating review" 2>&1 | tee -a "$OUT/mac-result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac
+          path: ${{ runner.temp }}/out
+
+  ios:
+    name: iPhone app saves a PDF to Files (Simulator)
+    runs-on: macos-latest
+    env:
+      IPHONEOS_DEPLOYMENT_TARGET: '15.0'
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+          key: pdf-check-ios
+      - name: Use the newest Xcode
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          XC=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version | tee -a "$RUNNER_TEMP/out/ios.log"
+      - name: Build for the Simulator
+        working-directory: desktop
+        run: |
+          npm ci
+          node build.mjs
+          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 || python3 -m pip install --quiet pypdf pypdfium2
+          npx tauri ios init --ci 2>&1 | tail -5 | tee -a "$RUNNER_TEMP/out/ios.log"
+          npx tauri ios build --target aarch64-sim --debug --ci 2>&1 | tail -60 | tee -a "$RUNNER_TEMP/out/ios.log" || true
+          APP=$(find src-tauri/gen/apple -type d -name '*.app' | grep -i simulator | head -1)
+          [ -n "$APP" ] || APP=$(find src-tauri/gen/apple src-tauri/target -type d -name 'Cowdrey.MD.app' 2>/dev/null | head -1)
+          echo "App: $APP" | tee -a "$RUNNER_TEMP/out/ios.log"
+          test -n "$APP"
+          echo "APP=$PWD/$APP" >> "$GITHUB_ENV"
+      - name: Open Save PDF, Share PDF and Print, and keep the PDF the app made
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          DEV=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys, re
+          d = json.load(sys.stdin)["devices"]
+          ver = lambda k: [int(x) for x in re.findall(r"\d+", k.split("iOS")[-1])]
+          for k in sorted([k for k in d if "iOS" in k], key=ver, reverse=True):
+              phones = [x for x in d[k] if x["name"].startswith("iPhone") and "Pro" in x["name"] and "Max" not in x["name"]] or [x for x in d[k] if x["name"].startswith("iPhone")]
+              if phones:
+                  print(phones[-1]["udid"]); print(k + " " + phones[-1]["name"], file=sys.stderr); break
+          ' 2>>"$OUT/ios.log")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b > /dev/null
+          xcrun simctl install "$DEV" "$APP"
+          for k in none savePdf pdf print; do
+            SIMCTL_CHILD_COWDREY_QA=$k xcrun simctl launch "$DEV" com.bradcowdrey.cowdreymd > /dev/null
+            sleep 20
+            xcrun simctl io "$DEV" screenshot "$OUT/ios-$k.png" > /dev/null 2>&1
+            echo "photographed $k" | tee -a "$OUT/ios.log"
+            if [[ $k == savePdf ]]; then
+              DATA=$(xcrun simctl get_app_container "$DEV" com.bradcowdrey.cowdreymd data)
+              P=$(find "$DATA/tmp" -name '*.pdf' 2>/dev/null | head -1)
+              echo "PDF made for Files: ${P#$DATA/}" | tee -a "$OUT/ios.log"
+              [[ -n "$P" ]] && cp "$P" "$OUT/ios-save.pdf"
+            fi
+            xcrun simctl terminate "$DEV" com.bradcowdrey.cowdreymd || true
+            sleep 2
+          done
+          python3 .github/scripts/pdf_facts.py "$OUT/ios-save.pdf" "$OUT/ios-save" --expect-pages 1 --paper 612x792 2>&1 | tee -a "$OUT/ios-result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: ${{ runner.temp }}/out
+
+  android:
+    name: Android app saves a PDF through the Save to picker (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+          key: pdf-check-android
+      - name: Install the Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Build the APK (x86_64, for the emulator)
+        working-directory: desktop
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          npm ci && node build.mjs
+          npx tauri android init --ci 2>&1 | tail -5 | tee -a "$RUNNER_TEMP/out/android.log"
+          npx tauri android build --apk --ci --target x86_64 2>&1 | tail -40 | tee -a "$RUNNER_TEMP/out/android.log"
+      - name: Sign the APK with a throwaway test key
+        run: |
+          set -eo pipefail
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          UNSIGNED=$(find desktop/src-tauri/gen/android/app/build/outputs/apk -name '*release-unsigned.apk' | head -1)
+          PASS=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storepass "$PASS" -keypass "$PASS" -alias test \
+            -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=Cowdrey.MD test build" > /dev/null 2>&1
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/test.jks" --ks-pass "pass:$PASS" --ks-key-alias test --out "$RUNNER_TEMP/Cowdrey.MD.apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/test.jks"
+      - name: Allow the emulator to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try it on an Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: bash .github/scripts/android_smoke.sh "$RUNNER_TEMP/Cowdrey.MD.apk" "$RUNNER_TEMP/out/smoke" 2>&1 | tee -a "$RUNNER_TEMP/out/android.log"
+      - name: Check the saved PDF
+        if: always()
+        run: |
+          python3 -m pip install --quiet --break-system-packages pypdf pypdfium2 || python3 -m pip install --quiet pypdf pypdfium2
+          python3 .github/scripts/pdf_facts.py "$RUNNER_TEMP/out/smoke/saved.pdf" "$RUNNER_TEMP/out/android-save" --expect-pages 1 --paper 612x792 2>&1 | tee "$RUNNER_TEMP/out/android-result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android
+          path: ${{ runner.temp }}/out
+
+  log:
+    name: Publish the results
+    needs: [web, mac, ios, android]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/in
+      - run: |
+          cd "$(mktemp -d)" && git init -q -b pdf-check-log
+          cp -r "$RUNNER_TEMP"/in/* . 2>/dev/null || true
+          find . -name 'ui.xml' -delete
+          printf 'web: %s\nmac: %s\nios: %s\nandroid: %s\n' "${{ needs.web.result }}" "${{ needs.mac.result }}" "${{ needs.ios.result }}" "${{ needs.android.result }}" > results.txt
+          echo "run ${{ github.run_number }} · ${{ github.sha }}" > status.txt
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Save as PDF check, run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pdf-check-log

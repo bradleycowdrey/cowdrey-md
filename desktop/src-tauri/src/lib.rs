@@ -9,6 +9,8 @@ use tauri::Wry;
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WindowEvent};
 
 mod bookmarks;
+#[cfg(target_os = "macos")]
+mod pdf_mac;
 
 // The Mac App Store build must never carry the self-updater: build it with --no-default-features --features app-store.
 #[cfg(all(feature = "app-store", feature = "updater"))]
@@ -166,6 +168,43 @@ fn remove_file(path: String) -> Result<(), String> {
 #[tauri::command]
 fn print_page(window: tauri::WebviewWindow) -> Result<(), String> {
     window.print().map_err(|e| e.to_string())
+}
+
+/// Save as PDF: writes the page, as it prints, to a PDF at `path` (chosen in the Save panel), on paper of
+/// `width` x `height` points, with no print dialog. Waits until the file is written.
+#[cfg(desktop)]
+#[tauri::command]
+async fn save_pdf(window: tauri::WebviewWindow, path: String, title: String, width: f64, height: f64) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        let (done, finished) = std::sync::mpsc::channel::<bool>();
+        let (started_tx, started) = std::sync::mpsc::channel::<Result<(), String>>();
+        let target = path.clone();
+        window
+            .with_webview(move |w| {
+                let _ = started_tx.send(pdf_mac::start(w.inner(), w.ns_window(), &target, &title, width, height, done));
+            })
+            .map_err(|e| e.to_string())?;
+        tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+            started.recv_timeout(Duration::from_secs(30)).map_err(|_| "The PDF could not be started".to_string())??;
+            match finished.recv_timeout(Duration::from_secs(300)) {
+                Ok(true) => {}
+                Ok(false) => return Err("The PDF was not written".into()),
+                Err(_) => return Err("Making the PDF took too long".into()),
+            }
+            match std::fs::metadata(&path) {
+                Ok(m) if m.len() > 0 => Ok(()),
+                _ => Err("The PDF was not written".into()),
+            }
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (window, path, title, width, height);
+        Err("Save as PDF is not available here: use Print".into())
+    }
 }
 
 /// Writes a copy to share into the app's temporary folder and returns its path, for the share sheet
@@ -357,7 +396,7 @@ pub fn run() {
     });
     #[cfg(desktop)]
     let builder = builder
-        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, write_text_file, write_binary_file, list_folder, write_in_folder, remove_file, print_page, write_share_file, quit_app, allow_exit, set_menu, hold_quit])
+        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, write_text_file, write_binary_file, list_folder, write_in_folder, remove_file, print_page, save_pdf, write_share_file, quit_app, allow_exit, set_menu, hold_quit])
         .on_menu_event(|app, event| {
             if event.id().0 == "app:quit" || event.id().0 == "app:closeWindow" {
                 flush_then_quit(app);
@@ -387,6 +426,23 @@ pub fn run() {
                 let kind: String = kind.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
                 if let Some(w) = handle.get_webview_window("main") {
                     let _ = w.eval(&format!("window.__cowdreyQA && window.__cowdreyQA('{kind}')"));
+                }
+            });
+        }
+        Ok(())
+    });
+    // Automated check of Save as PDF in the Mac app (.github/workflows/pdf-check.yml): only in a build made with
+    // the qa feature, never in a release. With COWDREY_QA_PDF set to a path, the page saves a sample document there.
+    #[cfg(all(desktop, feature = "qa"))]
+    let builder = builder.setup(|app| {
+        if let Ok(path) = std::env::var("COWDREY_QA_PDF") {
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(10));
+                let path = if path == "container" { std::env::temp_dir().join("qa.pdf").to_string_lossy().into_owned() } else { path };
+                if let Some(w) = handle.get_webview_window("main") {
+                    let arg = serde_json::to_string(&path).unwrap_or_default();
+                    let _ = w.eval(&format!("window.__cowdreyQA && window.__cowdreyQA('savePdfTo', {arg})"));
                 }
             });
         }

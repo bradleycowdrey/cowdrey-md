@@ -3538,27 +3538,66 @@ function printPageCss() {
   if (!el) { el = document.createElement('style'); el.id = 'printPageCss'; document.head.appendChild(el); }
   el.textContent = `@page { size: ${size}; margin: ${m}in; } @media print { .page { padding: 0 !important; } }`;
 }
-async function printDoc(pdf) {
-  const d = cur(); if (!d || inArtifact()) return;
+// Paper size and margins for the native PDF and print code, in points.
+function pageArgs(d) {
+  const [w, h] = PAPER_PT[S.pageSize === 'a4' ? 'a4' : 'letter'];
+  return { title: d.title, width: w, height: h, margin: (MARGINS[S.margins] || 96) * 0.75, a4: S.pageSize === 'a4', position: shareAnchor() };
+}
+// Shows the page as it prints, with pictures, equations and diagrams settled.
+async function preparePrint() {
   printPageCss();
   if (S.view === 'editor' && !mobile) setView('split');
   render();
-  await new Promise((r) => setTimeout(r, 60)); // let pictures, equations and diagrams settle
+  await new Promise((r) => setTimeout(r, 60));
+}
+// Print… opens the print dialog. Share PDF… (iPhone, iPad and Android) makes a PDF for the share sheet.
+async function printDoc(pdf) {
+  const d = cur(); if (!d || inArtifact()) return;
+  await preparePrint();
   if (TAURI) {
-    // The Mac print dialog has a PDF button (Save as PDF); Export PDF opens the same dialog.
     try { await TAURI.core.invoke('print_page'); } catch (e) { toast(`Could not print: ${e}`); }
-    if (pdf) toast('Choose PDF, then Save as PDF, at the bottom of the print dialog');
     return;
   }
   if (MOBILE_APP) {
-    const [w, h] = PAPER_PT[S.pageSize === 'a4' ? 'a4' : 'letter'];
-    const args = { title: d.title, width: w, height: h, margin: (MARGINS[S.margins] || 96) * 0.75, a4: S.pageSize === 'a4', position: shareAnchor() };
-    try { await nativeCall(pdf ? 'exportPdf' : 'printPage', args); }
+    try { await nativeCall(pdf ? 'exportPdf' : 'printPage', pageArgs(d)); }
     catch (e) { if (!/cancel/i.test(String(e))) toast(`Could not ${pdf ? 'make the PDF' : 'print'}: ${e}`); }
     return;
   }
-  if (pdf) toast('Choose Save as PDF as the printer');
   window.print();
+}
+// Save as PDF…: a PDF of the page, at the chosen paper size and margins, saved where you choose.
+// The Mac app writes it straight to the file picked in its Save panel; iPhone and iPad save to Files; Android
+// saves through the system's "Save to" picker. A browser can't write a PDF itself, so the web app opens the
+// print dialog, whose Save as PDF destination makes the file.
+async function savePdf(path) {
+  const d = cur(); if (!d || inArtifact()) return;
+  const name = slugFile(d.title) + '.pdf';
+  if (TAURI) {
+    if (!path) {
+      try { path = await TAURI.dialog.save({ defaultPath: name, filters: [{ name: 'PDF', extensions: ['pdf'] }] }); }
+      catch (e) { toast(`Could not save: ${e}`); return null; }
+      if (!path) return null;
+    }
+    await preparePrint();
+    const { width, height } = pageArgs(d);
+    try {
+      await TAURI.core.invoke('save_pdf', { path, title: d.title, width, height });
+      toast(`Saved ${baseName(path)}`);
+      return path;
+    } catch (e) { toast(`Could not save the PDF: ${e}`); return null; }
+  }
+  if (MOBILE_APP) {
+    await preparePrint();
+    try {
+      const r = await nativeCall('savePdf', { ...pageArgs(d), name });
+      toast(`Saved ${(r && r.name) || name}`);
+      return (r && r.name) || name;
+    } catch (e) { if (!/cancel/i.test(String(e))) toast(`Could not save the PDF: ${e}`); return null; }
+  }
+  await preparePrint();
+  toast('Choose Save as PDF in the print dialog');
+  window.print();
+  return null;
 }
 // Native features of the iPhone, iPad and Android apps (see plugins/sharekit).
 const nativeCall = (method, args = {}) => NATIVE.core.invoke('plugin:sharekit|native', { method, args });
@@ -3958,8 +3997,9 @@ cmd('exportHtml', { label: MOBILE_APP ? 'Share web page (.html)…' : 'Download 
 cmd('copyRich', { label: 'Copy for Docs or Word', icon: 'clipboard-copy', key: 'Mod-Alt-Shift-c', global: true, run: copyRich });
 cmd('copyHtml', { label: 'Copy HTML source', icon: 'code', run: () => copyText(cleanPreview().innerHTML, 'HTML copied') });
 cmd('copyMd', { label: 'Copy Markdown', icon: 'copy', run: () => copyText(cm.getValue(), 'Markdown copied') });
-cmd('print', { label: MOBILE_APP && !ANDROID_APP ? 'Print…' : 'Print or save as PDF…', icon: 'printer', key: 'Mod-p', global: true, hidden: () => inArtifact(), run: () => printDoc(false) });
-cmd('exportPdf', { label: MOBILE_APP ? 'Share PDF…' : 'Export PDF…', icon: 'file-text', key: 'Mod-Alt-p', global: true, hidden: () => inArtifact(), run: () => printDoc(true) });
+cmd('print', { label: 'Print…', icon: 'printer', key: 'Mod-p', global: true, hidden: () => inArtifact(), run: () => printDoc(false) });
+cmd('exportPdf', { label: MOBILE_APP ? 'Save PDF…' : 'Save as PDF…', icon: 'file-text', key: 'Mod-Alt-p', global: true, hidden: () => inArtifact(), run: () => savePdf() });
+cmd('sharePdf', { label: 'Share PDF…', icon: 'share', global: true, hidden: () => !MOBILE_APP || inArtifact(), run: () => printDoc(true) });
 cmd('shareDoc', { label: 'Share…', icon: 'share', hidden: () => !TAURI, run: () => macShare(slugFile(cur().title) + '.md', cm.getValue()) });
 cmd('renameDoc', { label: 'Rename', icon: 'pencil-line', run: () => { titleInput.focus(); titleInput.select(); } });
 cmd('deleteDoc', { label: 'Delete document…', icon: 'trash-2', run: () => openDialog({ title: `Delete “${cur().title}”?`, body: `<p>This removes the document from ${NATIVE ? 'this device' : 'this browser'}. It cannot be undone.</p>`, actions: [{ label: 'Keep it' }, { label: 'Delete', danger: true, run: () => deleteDoc(currentId) }] }) });
@@ -4094,7 +4134,7 @@ document.addEventListener('keydown', (e) => {
    Menubar (Docs)
    ================================================================ */
 const MENUS = [
-  ['File', ['newDoc', 'openFile', 'openRecent', 'pasteDoc', '-', 'saveNow', 'saveAs', 'saveAll', 'renameDoc', 'history', 'syncFolder', '-', 'closeTab', 'closeOtherTabs', 'closeAllTabs', 'reopenTab', '-', 'saveMd', 'exportDocx', 'exportHtml', 'exportPdf', 'print', 'shareDoc', '-', 'copyRich', 'copyMd', 'copyHtml', '-', 'deleteDoc']],
+  ['File', ['newDoc', 'openFile', 'openRecent', 'pasteDoc', '-', 'saveNow', 'saveAs', 'saveAll', 'renameDoc', 'history', 'syncFolder', '-', 'closeTab', 'closeOtherTabs', 'closeAllTabs', 'reopenTab', '-', 'saveMd', 'exportDocx', 'exportHtml', 'exportPdf', 'sharePdf', 'print', 'shareDoc', '-', 'copyRich', 'copyMd', 'copyHtml', '-', 'deleteDoc']],
   ['Edit', ['undo', 'redo', '-', 'selectAll', 'find', 'replace', '-', 'formatTable', 'clearFormat']],
   ['View', ['view_editor', 'view_split', 'view_preview', '-', 'toggleOutline', 'toggleRail', 'toggleRuler', 'toggleGuides', 'toggleLineNumbers', 'toggleCodeLines', 'toggleWrap', '-', 'toggleFocus', 'toggleTypewriter', 'toggleSync', '-', 'theme_system', 'theme_light', 'theme_dark', '-', 'zoomIn', 'zoomOut', 'zoomFit', 'zoom100', 'fullscreen', '-', 'nextTab', 'prevTab']],
   ['Insert', ['image', 'imageUrl', 'table', 'link', '-', 'codeBlock', 'math', 'diagram', 'callout', 'details', '-', 'footnote', 'deflist', 'hr', 'toc', 'date', 'frontMatter']],
@@ -4144,7 +4184,7 @@ $('#shareAppBtn').addEventListener('click', (e) => {
   }, { alignRight: true, label: 'Share Cowdrey.MD', describedBy: 'shareBlurb' });
 });
 $('#exportBtn').addEventListener('click', (e) => {
-  const ids = ['copyRich', 'copyMd', 'copyHtml', '-', 'saveMd', 'exportDocx', 'exportHtml', 'exportPdf', 'print', ...(TAURI ? ['-', 'shareDoc'] : [])];
+  const ids = ['copyRich', 'copyMd', 'copyHtml', '-', 'saveMd', 'exportDocx', 'exportHtml', 'exportPdf', 'sharePdf', 'print', ...(TAURI ? ['-', 'shareDoc'] : [])];
   openPopover(e.currentTarget, '<div class="mhead">' + (TAURI ? 'Copy or export' : MOBILE_APP ? 'Copy or share' : 'Copy or download') + '</div>' + menuHtml(ids), (ev) => { const b = ev.target.closest('[data-cmd]'); if (b) runCmd(b.dataset.cmd); }, { alignRight: true });
 });
 
@@ -5010,11 +5050,26 @@ function mobileRename() {
   });
 }
 // Automated checks in the iPhone Simulator open one panel (see .github/workflows/ios-qa.yml).
-window.__cowdreyQA = (kind) => {
+window.__cowdreyQA = (kind, arg) => {
   try { if (!store.get(KEY + ':terms', null)) { store.set(KEY + ':terms', TERMS_BUILT.hash); termsAsking = false; closeDialog(); } } catch {}
-  const run = { shareApp, shareMd: () => runCmd('saveMd'), shareDocx: () => runCmd('exportDocx'), pdf: () => runCmd('exportPdf'), print: () => runCmd('print'), open: () => runCmd('openFile'), saveAs: () => runCmd('saveAs'), folder: chooseSyncFolder, sheet: () => mobileAction('share'), about: () => runCmd('about') }[kind];
+  const run = { shareApp, shareMd: () => runCmd('saveMd'), shareDocx: () => runCmd('exportDocx'), pdf: () => runCmd('sharePdf'), savePdf: () => runCmd('exportPdf'), savePdfTo: () => qaSavePdf(arg), print: () => runCmd('print'), open: () => runCmd('openFile'), saveAs: () => runCmd('saveAs'), folder: chooseSyncFolder, sheet: () => mobileAction('share'), about: () => runCmd('about') }[kind];
   if (run) setTimeout(run, 300);
 };
+// Automated check of Save as PDF in the Mac app (.github/workflows/pdf-check.yml, a build with the qa feature): a
+// several-page business document, saved straight to the given path, then a note beside it saying how it went.
+async function qaSavePdf(path) {
+  if (!TAURI || !path) return;
+  const chart = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200"><rect width="480" height="200" fill="#f4f6fa"/><rect x="40" y="110" width="70" height="70" fill="#2f6fde"/><rect x="150" y="80" width="70" height="100" fill="#2f6fde"/><rect x="260" y="50" width="70" height="130" fill="#2f6fde"/><rect x="370" y="30" width="70" height="150" fill="#1d4fb8"/></svg>');
+  const topics = ['Revenue', 'Gross margin', 'Customers', 'Operations', 'Hiring', 'Cash and runway', 'Risks', 'Next quarter'];
+  const para = (t) => `${t} moved in line with the plan agreed in July. The team reviewed each account, compared it with the forecast and recorded the reasons for every difference larger than five percent, so the board can see what changed and why. Actions are owned by a named person and due before the next review.`;
+  const md = `# Quarterly operating review\n\nNorthwind Supply, third quarter. Prepared for the board.\n\n![Revenue by month](${chart})\n\n| Measure | Q2 | Q3 | Change |\n| --- | ---: | ---: | ---: |\n| Revenue | $1.82M | $2.07M | +13.7% |\n| Gross margin | 41.2% | 43.5% | +2.3 pts |\n| Active customers | 312 | 341 | +29 |\n| Payback (months) | 14 | 12 | -2 |\n\nContribution margin is $m = \\frac{R - V}{R}$ for revenue $R$ and variable cost $V$.\n\n`
+    + topics.map((t) => `## ${t}\n\n${para(t)}\n\n${para(t)}\n\n- Owner: operations lead\n- Due: before the next review\n`).join('\n');
+  newDoc(md, 'Quarterly operating review');
+  await new Promise((r) => setTimeout(r, 1500));
+  let note;
+  try { const saved = await savePdf(path); note = saved ? 'saved ' + saved : 'not saved: ' + $('#toast').textContent; } catch (e) { note = 'error ' + e; }
+  try { await TAURI.core.invoke('write_text_file', { path: path + '.done', contents: note, remember: false }); } catch {}
+}
 // Where the share sheet points from on iPad (the Share button, or the top-right corner).
 function shareAnchor() {
   const b = document.querySelector('[data-m="share"]');
@@ -5093,7 +5148,7 @@ const SHEETS = {
   },
   share: {
     title: 'Share and export',
-    body: () => mGroup('Send a copy', [mRow('saveMd'), mRow('exportDocx'), mRow('exportHtml'), mRow('print'), mRow('exportPdf')])
+    body: () => mGroup('Send a copy', [mRow('saveMd'), mRow('exportDocx'), mRow('exportHtml'), mRow('exportPdf'), mRow('sharePdf'), mRow('print')])
       + mGroup('Copy', [mRow('copyRich'), mRow('copyMd'), mRow('copyHtml')])
       + mGroup('', [mAct('shareApp', 'heart', 'Share Cowdrey.MD with a friend')]),
   },

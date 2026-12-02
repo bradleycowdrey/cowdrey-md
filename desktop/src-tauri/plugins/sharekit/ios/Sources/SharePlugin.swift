@@ -34,6 +34,7 @@ struct ShareFileOptions: Decodable {
 
 struct PageOptions: Decodable {
   let title: String?
+  let name: String?  // the file name for Save PDF (the title otherwise)
   let width: Double?
   let height: Double?
   let margin: Double?
@@ -298,37 +299,67 @@ class SharePlugin: Plugin {
     }
   }
 
+  /// The page as it prints, as a PDF file in the temporary folder, named after the document.
+  private func makePdf(_ args: PageOptions) throws -> URL {
+    let paper = CGRect(x: 0, y: 0, width: args.width ?? 612, height: args.height ?? 792)
+    let r = self.renderer(args)
+    r.setValue(NSValue(cgRect: paper), forKey: "paperRect")
+    r.setValue(NSValue(cgRect: paper), forKey: "printableRect")
+    let pages = r.numberOfPages
+    if pages == 0 { throw NativeError.message("There is nothing to put in the PDF") }
+    let data = NSMutableData()
+    let title = args.title ?? "Document"
+    UIGraphicsBeginPDFContextToData(data, paper, [kCGPDFContextTitle as String: title, kCGPDFContextCreator as String: "Cowdrey.MD"])
+    r.prepare(forDrawingPages: NSRange(location: 0, length: pages))
+    let bounds = UIGraphicsGetPDFContextBounds()
+    for i in 0..<pages {
+      UIGraphicsBeginPDFPage()
+      r.drawPage(at: i, in: bounds)
+    }
+    UIGraphicsEndPDFContext()
+    let safe = (args.name ?? title).components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
+    let file = safe.lowercased().hasSuffix(".pdf") ? safe : (safe.isEmpty ? "Document" : safe) + ".pdf"
+    // A folder of its own, so the file keeps its name even when another PDF with that name is open elsewhere.
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let url = dir.appendingPathComponent(file)
+    try data.write(to: url, options: .atomic)
+    return url
+  }
+
+  /// Share PDF…: the PDF through the share sheet.
   @objc func exportPdf(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(PageOptions.self)
     DispatchQueue.main.async {
-      let paper = CGRect(x: 0, y: 0, width: args.width ?? 612, height: args.height ?? 792)
-      let r = self.renderer(args)
-      r.setValue(NSValue(cgRect: paper), forKey: "paperRect")
-      r.setValue(NSValue(cgRect: paper), forKey: "printableRect")
-      let pages = r.numberOfPages
-      if pages == 0 {
-        invoke.reject("There is nothing to put in the PDF")
-        return
-      }
-      let data = NSMutableData()
-      let title = args.title ?? "Document"
-      UIGraphicsBeginPDFContextToData(data, paper, [kCGPDFContextTitle as String: title, kCGPDFContextCreator as String: "Cowdrey.MD"])
-      r.prepare(forDrawingPages: NSRange(location: 0, length: pages))
-      let bounds = UIGraphicsGetPDFContextBounds()
-      for i in 0..<pages {
-        UIGraphicsBeginPDFPage()
-        r.drawPage(at: i, in: bounds)
-      }
-      UIGraphicsEndPDFContext()
-      let safe = title.components(separatedBy: CharacterSet(charactersIn: "/\\:")).joined(separator: "-")
-      let url = FileManager.default.temporaryDirectory.appendingPathComponent((safe.isEmpty ? "Document" : safe) + ".pdf")
       do {
-        try data.write(to: url, options: .atomic)
+        let url = try self.makePdf(args)
+        self.present([url], position: args.position, invoke: invoke)
+      } catch {
+        invoke.reject(error.localizedDescription)
+      }
+    }
+  }
+
+  /// Save PDF…: the PDF saved to a folder chosen in Files (On My iPhone, iCloud Drive or another provider).
+  @objc func savePdf(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(PageOptions.self)
+    DispatchQueue.main.async {
+      let url: URL
+      do {
+        url = try self.makePdf(args)
       } catch {
         invoke.reject(error.localizedDescription)
         return
       }
-      self.present([url], position: args.position, invoke: invoke)
+      let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+      self.showPicker(picker, invoke: invoke) { urls in
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+        guard let saved = urls.first else {
+          invoke.reject("Save cancelled")
+          return
+        }
+        invoke.resolve(["name": saved.lastPathComponent])
+      }
     }
   }
 

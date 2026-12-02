@@ -1,6 +1,7 @@
 // Native features of Cowdrey.MD on Android, adapted from tauri-plugin-sharekit 0.3.1 (MIT, see LICENSE).
 // - Sharing text and files through the Android share sheet.
-// - Printing through the Android print dialog, and making a PDF to send through the share sheet.
+// - Printing through the Android print dialog, and making a PDF to save through the system picker or send
+//   through the share sheet.
 // - Files edited in place: a file chosen in the system picker keeps a lasting permission, so changes are saved back to it.
 // - A sync folder: a folder chosen once in the system picker, whose Markdown files the app lists, reads, writes and deletes.
 package app.tauri.share
@@ -136,11 +137,12 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     /** Makes a PDF of the page, like the iPhone's Share PDF, and offers it in the share sheet. */
-    @Command
-    fun exportPdf(invoke: Invoke) {
+    /** The page as it prints, written to a PDF in the app's cache; then runs on the main thread with the file. */
+    private fun makePdf(invoke: Invoke, then: (File, String) -> Unit) {
         val args = invoke.getArgs()
         val title = args.getString("title", "Document") ?: "Document"
         val a4 = args.optBoolean("a4", false)
+        val wanted = args.getString("name", null) ?: title
         activity.runOnUiThread {
             val wv = webView
             if (wv == null) {
@@ -148,7 +150,7 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
                 return@runOnUiThread
             }
             try {
-                val safe = title.replace(Regex("[/\\\\:]"), "-").ifBlank { "Document" }
+                val safe = wanted.replace(Regex("[/\\\\:]"), "-").removeSuffix(".pdf").ifBlank { "Document" }
                 val dir = File(activity.cacheDir, "pdf").apply { mkdirs() }
                 val out = File(dir, "$safe.pdf")
                 val attrs = PrintAttributes.Builder()
@@ -158,20 +160,7 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
                     .build()
                 PdfWriter.write(wv.createPrintDocumentAdapter(title), attrs, out) { error ->
                     activity.runOnUiThread {
-                        if (error != null) {
-                            invoke.reject(error)
-                            return@runOnUiThread
-                        }
-                        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", out)
-                        val send = Intent().apply {
-                            action = Intent.ACTION_SEND
-                            type = "application/pdf"
-                            putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_TITLE, "$safe.pdf")
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                        activity.startActivity(Intent.createChooser(send, "$safe.pdf"))
-                        invoke.resolve()
+                        if (error != null) invoke.reject(error) else then(out, "$safe.pdf")
                     }
                 }
             } catch (e: Exception) {
@@ -180,7 +169,57 @@ class SharePlugin(private val activity: Activity) : Plugin(activity) {
         }
     }
 
-    // ---- files edited in place ----
+    /** Share PDF…: the PDF through the share sheet. */
+    @Command
+    fun exportPdf(invoke: Invoke) {
+        makePdf(invoke) { out, name ->
+            val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", out)
+            val send = Intent().apply {
+                action = Intent.ACTION_SEND
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TITLE, name)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            activity.startActivity(Intent.createChooser(send, name))
+            invoke.resolve()
+        }
+    }
+
+    private var pendingPdf: File? = null
+
+    /** Save PDF…: the PDF saved through the system's "Save to" picker (Downloads, Drive or another folder). */
+    @Command
+    fun savePdf(invoke: Invoke) {
+        makePdf(invoke) { out, name ->
+            pendingPdf = out
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_TITLE, name)
+            }
+            startActivityForResult(invoke, intent, "savePdfResult")
+        }
+    }
+
+    @ActivityCallback
+    private fun savePdfResult(invoke: Invoke, result: ActivityResult) {
+        val uri = result.data?.data
+        val pdf = pendingPdf
+        pendingPdf = null
+        if (result.resultCode != Activity.RESULT_OK || uri == null || pdf == null) {
+            invoke.reject("Save cancelled")
+            return
+        }
+        background(invoke) {
+            // "wt" replaces a file that was there; some providers only take "w".
+            val stream = (try { activity.contentResolver.openOutputStream(uri, "wt") } catch (e: Exception) { null })
+                ?: activity.contentResolver.openOutputStream(uri, "w") ?: throw Exception("Could not write the PDF")
+            stream.use { output -> pdf.inputStream().use { it.copyTo(output) } }
+            pdf.delete()
+            JSObject().apply { put("name", displayName(uri)) }
+        }
+    }
 
     private fun displayName(uri: Uri): String {
         activity.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->

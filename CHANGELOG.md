@@ -4,6 +4,15 @@ iPhone and iPad builds go to TestFlight (beta) and the [App Store](https://apps.
 
 Versions follow [Semantic Versioning](https://semver.org) from 2.0.0: **major** (3.0.0) for a big change in how the app works or stores documents, **minor** (2.1.0) for new features, **patch** (2.0.1) for fixes and polish. Every platform shares one version number.
 
+## 2.1.1
+
+Save as PDF, on every platform.
+
+- **Save as PDF… on the Mac.** File → Save as PDF… (⌥⌘P) asks where to save, then writes the PDF straight away: no print dialog. It uses your paper size (Letter or A4) and margins, the text can be selected and searched, and pictures, tables, equations and diagrams come out as they look on the page. The file is named after the document.
+- **Save PDF… on iPhone and iPad** saves the PDF to Files (On My iPhone, iCloud Drive or another provider). **Share PDF…** still sends it to Mail, Messages or AirDrop.
+- **Save PDF… on Android** saves the PDF through the system's Save to picker (Downloads, Drive or another folder). **Share PDF…** still sends it through the share sheet.
+- **In the web app,** Save as PDF… opens the print dialog with the page laid out for it: choose Save as PDF there. **Print…** is now its own command everywhere.
+
 ## 2.1.0
 
 A new look in the Cowdrey family style, and Cowdrey.MD on its way to Google Play.

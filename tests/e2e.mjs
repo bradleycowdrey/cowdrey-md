@@ -1170,8 +1170,9 @@ await test('iPhone app: runs like the web version, shares exports through the na
     navigator.share = async () => { window.__calls.webShare = true; };
   } });
   // no Mac-only commands, menu bar or file paths
-  // Save to Files, Print and Share PDF are in the iPhone app; Mac-only file commands are not
-  eq(await T.evaluate(() => [window.__cowdreyTest.label('saveAs'), window.__cowdreyTest.label('print'), window.__cowdreyTest.label('exportPdf')]), ['Save to Files…', 'Print…', 'Share PDF…']);
+  // Save to Files, Print, Save PDF and Share PDF are in the iPhone app; Mac-only file commands are not
+  eq(await T.evaluate(() => ['saveAs', 'print', 'exportPdf', 'sharePdf'].map((id) => window.__cowdreyTest.label(id))), ['Save to Files…', 'Print…', 'Save PDF…', 'Share PDF…']);
+  eq(await T.evaluate(() => window.__cowdreyTest.hidden('sharePdf')), false, 'Share PDF shown in the iPhone app');
   for (const id of ['saveAll', 'openRecent', 'checkUpdates']) {
     eq(await T.evaluate((id) => { for (let i = 0; i < 7; i++) { const m = document.querySelector(`[data-menu="${i}"]`); if (!m) continue; m.click(); const hit = !!document.querySelector(`#popover [data-cmd="${id}"]`); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); if (hit) return true; } return false; }, id), false, `${id} hidden`);
   }
@@ -1237,7 +1238,8 @@ await test('Android app: opens and saves through the system file picker; Back cl
   // Share: like the iPhone, "Share Markdown" sends a copy through the Android share sheet
   await T.click('#mBar [data-m="share"]'); await settle(T, 200);
   eq((await T.textContent('#mSheet [data-cmd="saveMd"]')).trim(), 'Share Markdown (.md)…');
-  ok(await T.$('#mSheet [data-cmd="exportPdf"]'), 'Share PDF is offered on Android too');
+  eq((await T.textContent('#mSheet [data-cmd="exportPdf"]')).trim(), 'Save PDF…', 'Save PDF is offered on Android');
+  eq((await T.textContent('#mSheet [data-cmd="sharePdf"]')).trim(), 'Share PDF…', 'Share PDF is offered on Android too');
   await T.click('#mSheet [data-cmd="saveMd"]'); await settle(T, 300);
   const sh = await T.evaluate(() => [window.__calls.shared, window.__calls.sheet]);
   ok(sh[0].length === 1 && sh[0][0][0] === 'Trip notes.md' && sh[0][0][1] > 10, 'copy written for sharing');
@@ -1461,21 +1463,72 @@ print('---'); print(z.read('word/document.xml').decode())`, out]).toString();
   for (const bit of ['w:val="Heading1"', 'Report &amp; notes', '<w:b/>', '<w:i/>', 'Courier New', '<w:hyperlink', '<w:numId w:val="1"/>', '<w:ilvl w:val="1"/>', '☒ <', '☐ <', '>done<', '>todo<', 'w:val="Quote"', '<w:tbl>', 'w:val="Code"', 'let x = 1;', '<w:drawing>', 'The end.']) ok(xml.includes(bit), 'document has ' + bit);
   eq(Q.errors, []); await Q.ctx.close();
 });
-await test('Print and PDF: the page prints alone at the chosen paper size; the Mac app opens its print dialog', async () => {
+await test('Print and PDF: the page prints alone at the chosen paper size; Save as PDF saves a file on every platform', async () => {
   const Q = await newPage({ init: () => { window.__printed = 0; window.print = () => { window.__printed++; }; } });
+  eq(await Q.evaluate(() => ['print', 'exportPdf'].map((id) => window.__cowdreyTest.label(id))), ['Print…', 'Save as PDF…'], 'web labels');
+  eq(await Q.evaluate(() => window.__cowdreyTest.hidden('sharePdf')), true, 'no Share PDF on the web');
   await Q.evaluate(() => window.__cowdreyTest.run('print')); await settle(Q, 200);
   eq(await Q.evaluate(() => window.__printed), 1, 'the browser prints');
   ok(/@page \{ size: letter; margin: 1in; \}/.test(await Q.evaluate(() => document.querySelector('#printPageCss').textContent)), '@page set');
+  // Save as PDF in a browser: the print dialog, with a note to choose Save as PDF there
+  await Q.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(Q, 200);
+  eq(await Q.evaluate(() => window.__printed), 2, 'Save as PDF opens the print dialog in a browser');
+  ok((await Q.textContent('#toast')).includes('Save as PDF'), 'says to choose Save as PDF');
+  // the export menu lists Save as PDF and Print
+  await Q.click('#exportBtn'); await settle(Q, 150);
+  eq(await Q.evaluate(() => [...document.querySelectorAll('#popover [data-cmd]')].map((b) => b.dataset.cmd).filter((c) => /pdf|print/i.test(c))), ['exportPdf', 'print'], 'export menu');
+  await Q.keyboard.press('Escape');
   await Q.emulateMedia({ media: 'print' });
   eq(await Q.evaluate(() => ['.ribbon', '.sidebar', '.editor-pane', '.statusbar'].map((s) => getComputedStyle(document.querySelector(s)).display)), ['none', 'none', 'none', 'none'], 'only the page prints');
-  await Q.ctx.close();
+  eq(Q.errors, []); await Q.ctx.close();
+  // The Mac app: Save as PDF asks where, then writes the PDF itself (no print dialog); Print opens the print dialog
   const M = await newPage({ init: () => {
-    window.__calls = []; localStorage.setItem('cowdrey.md:updateChecked', String(Date.now()));
-    window.__TAURI__ = { core: { invoke: async (c) => { window.__calls.push(c); return null; } }, app: { getVersion: async () => '1.0.30' }, dialog: {}, opener: {}, event: { listen: async () => {} } };
+    window.__calls = []; window.__saveAnswer = '/Users/me/Desktop/Report.pdf'; localStorage.setItem('cowdrey.md:updateChecked', String(Date.now()));
+    window.__TAURI__ = { core: { invoke: async (c, a) => { window.__calls.push([c, a]); return null; } }, app: { getVersion: async () => '2.1.1' },
+      dialog: { save: async (o) => { window.__dialog = o; return window.__saveAnswer; } }, opener: {}, event: { listen: async () => {} } };
   } });
+  eq(await M.evaluate(() => ['print', 'exportPdf'].map((id) => window.__cowdreyTest.label(id))), ['Print…', 'Save as PDF…'], 'Mac labels');
+  await M.evaluate(() => window.__cowdreyTest.run('newDoc')); await setDoc(M, '# Board report\n\nNumbers.'); await settle(M, 300);
   await M.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(M, 300);
-  ok((await M.evaluate(() => window.__calls)).includes('print_page'), 'the Mac app asks for its print dialog');
+  const dlg = await M.evaluate(() => window.__dialog);
+  eq(dlg.defaultPath, 'Board report.pdf', 'Save panel suggests the document name');
+  eq(dlg.filters, [{ name: 'PDF', extensions: ['pdf'] }], 'PDF only');
+  const calls = await M.evaluate(() => window.__calls);
+  const sp = calls.find((c) => c[0] === 'save_pdf');
+  ok(sp, 'writes the PDF itself');
+  eq(sp[1], { path: '/Users/me/Desktop/Report.pdf', title: 'Board report', width: 612, height: 792 }, 'path, title and Letter paper');
+  ok(!calls.some((c) => c[0] === 'print_page'), 'no print dialog for Save as PDF');
+  eq(await M.textContent('#toast'), 'Saved Report.pdf');
+  // A4 paper; cancelling the Save panel does nothing
+  await M.evaluate(() => { window.__calls.length = 0; window.__saveAnswer = null; });
+  await M.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(M, 300);
+  ok(!(await M.evaluate(() => window.__calls)).some((c) => c[0] === 'save_pdf'), 'cancelled: nothing written');
+  await M.evaluate(() => window.__cowdreyTest.run('print')); await settle(M, 300);
+  ok((await M.evaluate(() => window.__calls)).some((c) => c[0] === 'print_page'), 'Print asks for the print dialog');
+  // An error is reported
+  await M.evaluate(() => { window.__saveAnswer = '/x.pdf'; window.__TAURI__.core.invoke = async (c) => { if (c === 'save_pdf') throw 'The PDF was not written'; return null; }; });
+  await M.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(M, 300);
+  eq(await M.textContent('#toast'), 'Could not save the PDF: The PDF was not written');
   eq(M.errors, []); await M.ctx.close();
+  // iPhone and Android: Save PDF asks the app to save it (to Files, or through the Save to picker), Share PDF shares it
+  const P = await newPage({ width: 390, height: 844, init: () => {
+    window.__native = []; Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+    window.__TAURI__ = { core: { invoke: async (c, a) => {
+      if (c === 'plugin:sharekit|native') { window.__native.push([a.method, a.args]); if (a.method === 'savePdf' && window.__cancel) throw 'Save cancelled'; return a.method === 'savePdf' ? { name: a.args.name } : null; }
+      return null; } }, app: { getVersion: async () => '2.1.1' }, dialog: {}, opener: {}, event: { listen: async () => {} } };
+  } });
+  await P.evaluate(() => window.__cowdreyTest.run('newDoc')); await setDoc(P, '# Site visit\n\nNotes.'); await settle(P, 300);
+  await P.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(P, 300);
+  let nat = await P.evaluate(() => window.__native);
+  eq(nat.map((n) => n[0]), ['savePdf'], 'Save PDF asks the app to save it');
+  eq([nat[0][1].name, nat[0][1].title, nat[0][1].width, nat[0][1].height, nat[0][1].margin], ['Site visit.pdf', 'Site visit', 612, 792, 72], 'name, paper and margins');
+  eq(await P.textContent('#toast'), 'Saved Site visit.pdf');
+  await P.evaluate(() => { window.__native.length = 0; window.__cancel = true; document.querySelector('#toast').textContent = ''; });
+  await P.evaluate(() => window.__cowdreyTest.run('exportPdf')); await settle(P, 300);
+  eq(await P.textContent('#toast'), '', 'cancelling says nothing');
+  await P.evaluate(() => window.__cowdreyTest.run('sharePdf')); await settle(P, 300);
+  eq((await P.evaluate(() => window.__native)).map((n) => n[0]), ['savePdf', 'exportPdf'], 'Share PDF makes one for the share sheet');
+  eq(P.errors, []); await P.ctx.close();
 });
 await test('Mac app: sync folder: documents become files, changes go both ways, conflicts keep both, deletes and renames follow', async () => {
   const Q = await newPage({ init: () => {

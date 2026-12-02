@@ -18,12 +18,13 @@ It combines MacDown's side-by-side writing, a Docs-style title bar, menus and pa
 
 ## What's new
 
+- **2.1.1: Save as PDF.** Save as PDF… on the Mac writes the PDF straight to the file you choose; Save PDF… saves to Files on iPhone and iPad and through the Save to picker on Android; the web app saves it from the print dialog.
 - **2.1.0: a new look.** A new app icon in the Cowdrey family style, shown in the app's title bar too; diagram labels that always fit; new App Store screenshots; and a Google Play closed test, whose copy is updated by Play.
 - **2.0.2: Android and the Mac work like the iPhone.** The Android share sheet for Markdown, Word, web pages and PDF; a Mac share menu; the Mac picks up files changed in other apps; Appearance in the Mac View menu.
 - **2.0.1: Polish.** About thirty small fixes to spacing, alignment, dark mode, focus rings, task lists and printing, on every platform.
 - **2.0.0: Cowdrey.MD 2.0.** Everything since 1.0 in one release: native apps for Mac, iPhone, iPad and Android; files opened and saved in place; a sync folder; search, folders, pins and version history; PDF and Word export; and keeping your place between writing and reading. From 2.0, versions follow Semantic Versioning (major.minor.patch). See the [changelog](CHANGELOG.md).
 - **1.0.30: the essentials of a full writing app.**
-  - **PDF on every platform:** Print or save as PDF in the Mac, iPhone, iPad and Android apps, and Share PDF on iPhone and iPad.
+  - **PDF on every platform:** Save as PDF in the Mac app (straight to a file, no print dialog), Save PDF to Files on iPhone and iPad and to any folder on Android, Share PDF on iPhone, iPad and Android, and Print everywhere.
   - **Word documents:** export a `.docx` with headings, lists, tables, links, code, pictures, equations and diagrams.
   - **Files stay where they are** on iPhone, iPad and Android: Open… and Save to Files keep a link to the file, and edits are saved back to it.
   - **Sync folder:** keep every document as a Markdown file in a folder you choose, such as iCloud Drive, and use the same folder on each device.
@@ -82,7 +83,7 @@ See the [changelog](CHANGELOG.md) for every release.
 - **Sync folder** (Mac, iPhone, iPad, Android): every document is also a Markdown file in a folder you choose, such as iCloud Drive; changes go both ways, subfolders are folders, and a document changed in two places keeps both versions
 - On iPhone, iPad and Android, **Open…** and **Save to Files** keep the file where it is and save edits back to it
 - Autosaves to the browser's local storage, or the app's own storage in the Mac, iPhone, iPad and Android apps
-- Open `.md` files, paste as a new document, export **Markdown**, a **Word document (.docx)**, a standalone **web page (.html)** or a **PDF** (Print or save as PDF on every platform, Share PDF on iPhone and iPad), copy Markdown or HTML, or **Copy for Docs or Word** (rich text)
+- Open `.md` files, paste as a new document, export **Markdown**, a **Word document (.docx)**, a standalone **web page (.html)** or a **PDF** (Save as PDF on every platform, Share PDF on iPhone, iPad and Android), copy Markdown or HTML, or **Copy for Docs or Word** (rich text)
 - Word count dialog with reading and speaking time and a Flesch reading-ease score
 
 ## Project layout

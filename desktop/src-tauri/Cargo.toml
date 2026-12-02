@@ -1,6 +1,6 @@
 [package]
 name = "cowdrey-md"
-version = "2.1.0"
+version = "2.1.1"
 description = "Cowdrey.MD, a Markdown editor by Bradley Cowdrey"
 authors = ["Bradley Cowdrey"]
 license = "MIT"
@@ -33,6 +33,14 @@ tauri-plugin-fs = "2"
 [target.'cfg(any(target_os = "ios", target_os = "android", target_os = "macos"))'.dependencies]
 tauri-plugin-sharekit = { path = "plugins/sharekit" }
 
+# Save as PDF on the Mac (src/pdf_mac.rs): the web view's print operation, saved straight to a file.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSPrintInfo", "NSPrintOperation", "NSResponder", "NSView", "NSWindow"] }
+objc2-core-foundation = { version = "0.3", features = ["CFCGTypes"] }
+objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSString", "NSURL"] }
+objc2-web-kit = { version = "0.3", features = ["WKWebView"] }
+
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = { version = "2", optional = true }
 tauri-plugin-process = { version = "2", optional = true }
@@ -45,6 +53,9 @@ tauri-plugin-process = { version = "2", optional = true }
 default = ["updater"]
 updater = ["dep:tauri-plugin-updater", "dep:tauri-plugin-process"]
 app-store = []
+# Automated checks only (.github/workflows/pdf-check.yml): lets the check ask the page to save a sample PDF.
+# Never part of a release or App Store build.
+qa = []
 
 [profile.release]
 codegen-units = 1

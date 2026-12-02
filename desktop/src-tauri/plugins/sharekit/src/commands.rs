@@ -51,7 +51,7 @@ pub async fn share_file<R: Runtime>(
 /// Cowdrey.MD's own native features on iPhone, iPad and Android (printing, PDF, files and folders),
 /// each a method of the platform plugin. Only the methods listed here can be called.
 const NATIVE_METHODS: &[&str] = &[
-    "shareLink", "printPage", "exportPdf",
+    "shareLink", "printPage", "exportPdf", "savePdf",
     "pickFiles", "saveAsFile", "readFile", "writeFile",
     "pickFolder", "listFolder", "readInFolder", "writeInFolder", "deleteInFolder",
     "installSource", // Android only: which app store installed the app

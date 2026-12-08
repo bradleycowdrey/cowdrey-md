@@ -1,0 +1,36 @@
+App: Cowdrey.MD Markdown Editor (6826704085), version 2.1.1
+iOS App Store version 2.1.1: PREPARE_FOR_SUBMISSION
+Submit: submission is WAITING_FOR_REVIEW; App Store Connect shows version 2.1.1 as WAITING_FOR_REVIEW.
+CONFIRMED: Cowdrey.MD 2.1.1 for iOS is Waiting for Review.
+Submit: 4 minutes later, App Store Connect shows version 2.1.1 as WAITING_FOR_REVIEW.
+macOS App Store version 2.1.1: PREPARE_FOR_SUBMISSION
+macOS: attached build 14.1 (VALID, uploaded 2026-12-08T10:22:26-08:00)
+Submit: submission is WAITING_FOR_REVIEW; App Store Connect shows version 2.1.1 as WAITING_FOR_REVIEW.
+CONFIRMED: Cowdrey.MD 2.1.1 for macOS is Waiting for Review.
+Submit: 4 minutes later, App Store Connect shows version 2.1.1 as WAITING_FOR_REVIEW.
+
+App Store listing for Cowdrey.MD 2.1.1
+[OK] Content rights: no third-party content
+[OK] Category: Productivity, then Utilities
+[OK] Subtitle and privacy policy URL
+[OK] Age rating: 4+ (none of the listed content) — set 24 answers; set these by hand: datingAndRelationships, sharedLocation, gracRatingClassificationNumber
+[OK] Price: free
+[OK] Availability: every country and region — already set
+[OK] Version number and copyright — 2.1.1
+[OK] Build: newest processed upload of this version — build 2.1.1.34
+[OK] Description, keywords, promotional text, support and marketing URLs
+[OK] What's New in This Version
+[OK] App Review contact and notes (add a phone number by hand) — Bradley Cowdrey, legal@bradcowdrey.com, notes
+[OK] Screenshots: APP_IPHONE_67 — 6 already uploaded
+[OK] Screenshots: APP_IPAD_PRO_3GEN_129 — 6 already uploaded
+[OK] macOS: version number and copyright — 2.1.1
+[OK] macOS: build: newest processed macOS upload of this version — build 14.1
+[OK] macOS: description, keywords, promotional text, URLs
+[OK] macOS: What's New in This Version
+[OK] macOS: App Review contact and notes — Bradley Cowdrey, legal@bradcowdrey.com, notes; contact phone already set
+[OK] macOS: screenshots: APP_DESKTOP — 6 already uploaded
+
+iOS App Store version 2.1.1: WAITING_FOR_REVIEW
+macOS App Store version 2.1.1: WAITING_FOR_REVIEW
+
+A step marked NEEDS YOU says what to do in App Store Connect. App Privacy ("Data Not Collected") is set there by hand, once per app.

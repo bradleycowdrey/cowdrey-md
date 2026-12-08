@@ -76,24 +76,19 @@ markdown,editor,md,notes,writing,text,latex,math,mermaid,docs,preview,pdf,word,e
 
 ## What's New in This Version
 
-Cowdrey.MD 2.1:
+Cowdrey.MD 2.1.1:
 
-• A new app icon in the Cowdrey family style, with MD set in the opening of the C
-• The new icon in the app's title bar too
-• Diagram labels now fit their boxes, with nothing cut off
-• On iPad, the sidebar dims the page lightly instead of blurring it, so you can still read what's behind
-• Word counts agree: the Documents list, version history and status bar count a document's words the same way
-• On iPad, the Export menu says Share… for Markdown, Word and web page copies, since they go through the share sheet
-• On iPhone the five page styles fit across the Format sheet, and on iPad the status bar's credit line shows in full
+• Save PDF… saves a PDF of your document to Files, at your paper size and margins, with text you can select and search
+• Share PDF… still sends it to Mail, Messages or AirDrop
+• PDFs are named after the document, and the top of the first page prints in full
 
 **Mac** (What's New for the macOS version):
 
-Cowdrey.MD 2.1:
+Cowdrey.MD 2.1.1:
 
-• A new app icon in the Cowdrey family style, with MD set in the opening of the C
-• The new icon in the app's title bar too
-• Diagram labels now fit their boxes, with nothing cut off
-• Word counts agree: the Documents list, version history and status bar count a document's words the same way
+• Save as PDF… (⌥⌘P) asks where to save, then writes the PDF straight away, with no print dialog
+• It uses your paper size and margins, and the text can be selected and searched
+• Print… still opens the print dialog
 
 ## App Review Information
 

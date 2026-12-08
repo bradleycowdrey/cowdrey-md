@@ -1,0 +1,78 @@
+Using /Applications/Xcode_26.6.0.app
+Xcode 26.6
+Build version 17F113
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/apple/cowdrey-md.xcodeproj
+victory: Project generated successfully!
+    Make cool apps! 🌻 🐕 🎉
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/cowdrey-md-ghovclyfxnrmbigfdvflvuzogehw/Build/Products/debug-iphonesimulator/Cowdrey.MD.app
+
+note: Run script build phase 'Build Rust Code' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'cowdrey-md_iOS' from project 'cowdrey-md')
+** BUILD SUCCEEDED **
+
+Setting version of project cowdrey-md to: 
+    2.1.1.
+
+Also setting CFBundleVersion key (assuming it exists)
+
+Updating CFBundleVersion in Info.plist(s)...
+
+Updated CFBundleVersion in "cowdrey-md.xcodeproj/../cowdrey-md_iOS/Info.plist" to 2.1.1
+
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+{ platform:iOS Simulator, arch:arm64, id:FA49AEB5-16C9-4568-AAD8-9AA03B330D71, OS:26.2, name:iPad (A16) }
+{ platform:iOS Simulator, arch:arm64, id:8FE71A12-0A60-460D-A513-89F15FA75714, OS:26.4.1, name:iPad (A16) }
+{ platform:iOS Simulator, arch:arm64, id:4C133111-CA8D-47FF-B78F-6EA11B72BA1B, OS:26.5, name:iPad (A16) }
+{ platform:iOS Simulator, arch:arm64, id:7F91C059-C614-4CFC-AECB-F1124342CC03, OS:26.2, name:iPad Air 11-inch (M3) }
+{ platform:iOS Simulator, arch:arm64, id:A925DA89-82D8-4A47-8CF3-9E67753F4262, OS:26.4.1, name:iPad Air 11-inch (M4) }
+{ platform:iOS Simulator, arch:arm64, id:1A4B6AAF-F2FF-4094-A6D5-1EB17E44CCFD, OS:26.5, name:iPad Air 11-inch (M4) }
+{ platform:iOS Simulator, arch:arm64, id:5F275AC0-4828-4DCF-AF48-855C44215ADA, OS:26.2, name:iPad Air 13-inch (M3) }
+{ platform:iOS Simulator, arch:arm64, id:BA9A999E-2E95-4260-89E6-F5D7D2B9E0BA, OS:26.4.1, name:iPad Air 13-inch (M4) }
+{ platform:iOS Simulator, arch:arm64, id:C31C3271-C52E-403F-8C71-FF47C509F3D6, OS:26.5, name:iPad Air 13-inch (M4) }
+{ platform:iOS Simulator, arch:arm64, id:043F3644-5102-494A-A897-D3E446432DBA, OS:26.2, name:iPad Pro 11-inch (M5) }
+{ platform:iOS Simulator, arch:arm64, id:424C43AF-653C-43CB-ABBF-0629C0A86D91, OS:26.4.1, name:iPad Pro 11-inch (M5) }
+{ platform:iOS Simulator, arch:arm64, id:EC361ABE-55A8-4DB5-ABC2-ECA9423CC4D6, OS:26.5, name:iPad Pro 11-inch (M5) }
+{ platform:iOS Simulator, arch:arm64, id:3C95AAB1-4ACA-4BFA-A8BE-35BB43FB4683, OS:26.2, name:iPad Pro 13-inch (M5) }
+{ platform:iOS Simulator, arch:arm64, id:E0052F94-498F-4163-A55A-438ACD3E9DB1, OS:26.4.1, name:iPad Pro 13-inch (M5) }
+{ platform:iOS Simulator, arch:arm64, id:F754BFB7-815D-4761-8044-930E28C68D71, OS:26.5, name:iPad Pro 13-inch (M5) }
+{ platform:iOS Simulator, arch:arm64, id:263C793A-6B2B-425D-9C7F-C88517BA2B05, OS:26.2, name:iPad mini (A17 Pro) }
+{ platform:iOS Simulator, arch:arm64, id:EA8D03DE-B36B-4B78-9217-74A60637B0D4, OS:26.4.1, name:iPad mini (A17 Pro) }
+{ platform:iOS Simulator, arch:arm64, id:6EA69F07-A251-492F-8BB5-78044D3A9174, OS:26.5, name:iPad mini (A17 Pro) }
+{ platform:iOS Simulator, arch:arm64, id:4C9BE871-7F26-4E9B-A796-E113372DC092, OS:26.2, name:iPhone 16e }
+{ platform:iOS Simulator, arch:arm64, id:C3264C78-CD07-4FF8-A030-61B600DD0F01, OS:26.2, name:iPhone 17 }
+{ platform:iOS Simulator, arch:arm64, id:921B1E95-0D47-4899-B345-C38E20EC02B2, OS:26.4.1, name:iPhone 17 }
+{ platform:iOS Simulator, arch:arm64, id:C231B9E7-0AAD-424B-AE62-E5FDB90E8C57, OS:26.5, name:iPhone 17 }
+{ platform:iOS Simulator, arch:arm64, id:04487FFD-F77F-4376-ADA2-C8C444A909F0, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:arm64, id:FE61C4DB-7440-4613-A51B-6AC55AECDDB9, OS:26.4.1, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:arm64, id:8670E6AF-5319-4748-8377-A0562972F623, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:arm64, id:87301251-DB3F-44DC-9821-6427A2A2DB90, OS:26.2, name:iPhone 17 Pro Max }
+{ platform:iOS Simulator, arch:arm64, id:8074DAEB-414E-4DA5-A2E3-2C28394FE656, OS:26.4.1, name:iPhone 17 Pro Max }
+{ platform:iOS Simulator, arch:arm64, id:53F06185-FD9D-4901-B900-E241B9D45EB6, OS:26.5, name:iPhone 17 Pro Max }
+{ platform:iOS Simulator, arch:arm64, id:9A7091AB-29D2-4368-A8DD-19547C1E1BD9, OS:26.4.1, name:iPhone 17e }
+{ platform:iOS Simulator, arch:arm64, id:D549B314-B6F9-409C-96DA-7AB35CD691EC, OS:26.5, name:iPhone 17e }
+{ platform:iOS Simulator, arch:arm64, id:C498583A-243D-4648-BAFA-D12A6D269C84, OS:26.2, name:iPhone Air }
+{ platform:iOS Simulator, arch:arm64, id:DD912123-670B-4429-926D-CFDEE09E5683, OS:26.4.1, name:iPhone Air }
+{ platform:iOS Simulator, arch:arm64, id:FE492FA2-F2FC-4F9E-8CE6-718CA3FCF76F, OS:26.5, name:iPhone Air }
+{ platform:visionOS Simulator, arch:arm64, variant:Designed for [iPad,iPhone], id:069B4BC5-86F6-4136-9DF2-685C33A1738D, OS:26.2, name:Apple Vision Pro }
+{ platform:visionOS Simulator, arch:arm64, variant:Designed for [iPad,iPhone], id:665EB22E-85DD-474A-BF4F-3B803A84135B, OS:26.4.1, name:Apple Vision Pro }
+{ platform:visionOS Simulator, arch:arm64, variant:Designed for [iPad,iPhone], id:7469144C-C26A-45B9-BDB5-9FED6FEE33A1, OS:26.5, name:Apple Vision Pro }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:f64b3870557b80c1cb357a3423623b3c64ea457c, name:My Mac }
+        Info connection; remote_addr=127.0.0.1:49240 conn_id=1
+warning: The application supports opening files, but doesn't declare whether it supports opening them in place. You can add an LSSupportsOpeningDocumentsInPlace entry or an UISupportsDocumentBrowser entry to your Info.plist to declare support. (in target 'cowdrey-md_iOS' from project 'cowdrey-md')
+note: Run script build phase 'Build Rust Code' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'cowdrey-md_iOS' from project 'cowdrey-md')
+failed to rename app /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/apple/build/cowdrey-md_iOS.xcarchive/Products/Applications/Cowdrey.app: No such file or directory (os error 2)
+       Error failed to rename app /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/gen/apple/build/cowdrey-md_iOS.xcarchive/Products/Applications/Cowdrey.app: No such file or directory (os error 2)
+App: src-tauri/gen/apple/build/cowdrey-md_iOS.xcarchive/Products/Applications/Cowdrey.MD.app
+com.apple.CoreSimulator.SimRuntime.iOS-26-5 iPhone 17 Pro
+photographed none
+photographed about
+photographed shareApp
+photographed sheet
+photographed shareMd
+photographed pdf
+photographed print
+photographed open

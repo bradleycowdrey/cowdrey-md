@@ -4,6 +4,22 @@ iPhone and iPad builds go to TestFlight (beta) and the [App Store](https://apps.
 
 Versions follow [Semantic Versioning](https://semver.org) from 2.0.0: **major** (3.0.0) for a big change in how the app works or stores documents, **minor** (2.1.0) for new features, **patch** (2.0.1) for fixes and polish. Every platform shares one version number.
 
+## 2.2.0
+
+Files work the way they do in Word and Acrobat, on the Mac and in the new Windows app.
+
+- **Cowdrey.MD for Windows.** A Windows installer (`Cowdrey.MD-Setup.exe`, and an `.msi`) for 64-bit Windows 10 and 11, on the same release as the Mac app. Double-click a Markdown file in File Explorer to open it; opening another while the app runs adds it as a tab in the same window. Ctrl shortcuts, Show in File Explorer, Save as PDF straight to a file (through Microsoft Edge WebView2), and the window titled “Report.md - Cowdrey.MD”, with a * while it has unsaved changes.
+- **A File menu like Word's.** New, Open, Open recent, then Close; then Save, Save As…, **Save a copy…** and Save all; then **Duplicate**, **Rename…**, **Move to…**, **Revert to saved…** and **Show in Finder**. Items that can't be used yet are greyed out, in the in-app menu and the Mac menu bar.
+- **Rename… renames the file.** For a document saved as a file, Rename… (or typing a new name in the title box and pressing Return) renames the file in its folder and keeps it open; Open recent follows it. A name already used in that folder is refused, and Escape in the title box puts the old name back.
+- **Save a copy…** writes the current text to another file and keeps you working on the original, as Word's Save a Copy does. **Duplicate** opens an untitled copy in a new tab beside the original; saving it starts in the original's folder.
+- **Move to…** moves the file to another folder and keeps it open. **Revert to saved…** asks, then goes back to the file as it is on disk now (the text you had stays in Version history).
+- **Save As, Save a copy and every export start in the document's folder**, named after it.
+- **The window shows the document.** On the Mac the title bar has the file's name and icon (⌘-click it to see its folders), and the close button shows a dot while there are unsaved changes.
+- **Safer saving.** The new text is written beside the file and then swapped in, so a crash or a full disk never leaves half a file. A read-only file isn't changed: Save explains and offers Save As….
+- **Files from Windows stay as they were.** A file with Windows line endings (CRLF) or a byte-order mark opens without being marked as changed, and is saved back the same way.
+- **Opening a file replaces an untouched start page**, as Word replaces its blank document, so double-clicking a file doesn't leave the welcome page open beside it.
+- **Tests:** `tests/files.mjs` checks twenty file-management scenarios against how Word and Acrobat behave, on the Mac and on Windows.
+
 ## 2.1.1
 
 Save as PDF, on every platform.

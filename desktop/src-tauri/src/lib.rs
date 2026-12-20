@@ -11,6 +11,8 @@ use tauri::{AppHandle, Emitter, Manager, RunEvent, WindowEvent};
 mod bookmarks;
 #[cfg(target_os = "macos")]
 mod pdf_mac;
+#[cfg(windows)]
+mod pdf_win;
 
 // The Mac App Store build must never carry the self-updater: build it with --no-default-features --features app-store.
 #[cfg(all(feature = "app-store", feature = "updater"))]
@@ -63,10 +65,38 @@ fn read_text_file(path: String) -> Result<OpenedFile, String> {
     load(Path::new(&path)).ok_or_else(|| format!("Could not read {path}"))
 }
 
+/// Saves a file the way Word does: the new text is written beside it and then swapped in, so a crash, a full disk
+/// or a lost network drive never leaves half a file. A read-only file is refused (the page then offers Save As).
+/// A symbolic link is followed, so the file it points to is saved. Where nothing can be created beside the file
+/// (a sandboxed app given only that file), it is written in place.
+fn save_bytes(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let existing = std::fs::metadata(&target).ok();
+    if existing.as_ref().is_some_and(|m| m.permissions().readonly()) {
+        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "The file is read-only"));
+    }
+    let (Some(dir), Some(name)) = (target.parent(), target.file_name()) else { return std::fs::write(&target, bytes) };
+    let tmp = dir.join(format!(".{}.{}.cowdrey-save", name.to_string_lossy(), std::process::id()));
+    if std::fs::write(&tmp, bytes).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return std::fs::write(&target, bytes);
+    }
+    if let Some(m) = &existing {
+        let _ = std::fs::set_permissions(&tmp, m.permissions());
+    }
+    match std::fs::rename(&tmp, &target) {
+        Ok(()) => Ok(()),
+        Err(_) => {
+            let _ = std::fs::remove_file(&tmp);
+            std::fs::write(&target, bytes)
+        }
+    }
+}
+
 /// `remember: false` (exports) keeps no bookmark for the file: the app never opens it again by its path.
 #[tauri::command]
 fn write_text_file(path: String, contents: String, remember: Option<bool>) -> Result<(), String> {
-    std::fs::write(&path, contents).map_err(|e| e.to_string())?;
+    save_bytes(Path::new(&path), contents.as_bytes()).map_err(|e| e.to_string())?;
     if remember.unwrap_or(true) {
         bookmarks::remember(Path::new(&path));
     }
@@ -78,7 +108,72 @@ fn write_text_file(path: String, contents: String, remember: Option<bool>) -> Re
 fn write_binary_file(path: String, base64: String) -> Result<(), String> {
     use base64::Engine;
     let bytes = base64::engine::general_purpose::STANDARD.decode(base64).map_err(|e| e.to_string())?;
-    std::fs::write(&path, bytes).map_err(|e| e.to_string())
+    save_bytes(Path::new(&path), &bytes).map_err(|e| e.to_string())
+}
+
+/// True when both paths name the same file (on a Mac, "notes.md" and "Notes.md" usually do).
+fn same_file(a: &Path, b: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        match (std::fs::metadata(a), std::fs::metadata(b)) {
+            (Ok(x), Ok(y)) => x.dev() == y.dev() && x.ino() == y.ino(),
+            _ => false,
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
+            (Ok(x), Ok(y)) => x.to_string_lossy().to_lowercase() == y.to_string_lossy().to_lowercase(),
+            _ => false,
+        }
+    }
+}
+
+/// Rename… and Move to…: gives the open document's file a new name or place. Without `overwrite` (Rename), a
+/// different file already there is never replaced: the error is "exists". Move to… passes `overwrite` once the
+/// Save panel has asked about replacing. Between disks, the file is copied and then the original removed.
+#[tauri::command]
+fn rename_file(from: String, to: String, overwrite: Option<bool>) -> Result<(), String> {
+    let (src, dst) = (Path::new(&from), Path::new(&to));
+    if !src.is_file() {
+        return Err(format!("{from} is not there any more"));
+    }
+    let same = same_file(src, dst);
+    if dst.exists() && !same && !overwrite.unwrap_or(false) {
+        return Err("exists".into());
+    }
+    if let Err(e) = std::fs::rename(src, dst) {
+        if same {
+            return Err(e.to_string());
+        }
+        std::fs::copy(src, dst).map_err(|e| e.to_string())?;
+        std::fs::remove_file(src).map_err(|e| e.to_string())?;
+    }
+    bookmarks::remember(dst);
+    Ok(())
+}
+
+/// The window shows the open document: its name as the title and, on the Mac, the file's icon in the title bar
+/// (Cmd-click it for the folders it's in) and a dot in the close button while it has unsaved changes.
+#[cfg(desktop)]
+#[tauri::command]
+fn set_document(window: tauri::WebviewWindow, title: String, path: Option<String>, edited: bool) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        window.set_title(&title).map_err(|e| e.to_string())?;
+        let ns = window.ns_window().map_err(|e| e.to_string())? as usize;
+        window
+            .run_on_main_thread(move || pdf_mac::show_document(ns as *mut std::ffi::c_void, path.as_deref(), edited))
+            .map_err(|e| e.to_string())
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        // Windows: "Report.md - Cowdrey.MD", with * while it has unsaved changes, as in Notepad.
+        let _ = path;
+        let shown = if title == "Cowdrey.MD" { title } else { format!("{}{title} - Cowdrey.MD", if edited { "*" } else { "" }) };
+        window.set_title(&shown).map_err(|e| e.to_string())
+    }
 }
 
 fn modified_ms(path: &Path) -> u64 {
@@ -174,9 +269,37 @@ fn print_page(window: tauri::WebviewWindow) -> Result<(), String> {
 /// `width` x `height` points, with no print dialog. Waits until the file is written.
 #[cfg(desktop)]
 #[tauri::command]
-async fn save_pdf(window: tauri::WebviewWindow, path: String, title: String, width: f64, height: f64) -> Result<(), String> {
+async fn save_pdf(window: tauri::WebviewWindow, path: String, title: String, width: f64, height: f64, margin: Option<f64>) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        let _ = title;
+        let (done, finished) = std::sync::mpsc::channel::<bool>();
+        let (started_tx, started) = std::sync::mpsc::channel::<Result<(), String>>();
+        let target = path.clone();
+        let margin = margin.unwrap_or(72.0);
+        window
+            .with_webview(move |w| {
+                let _ = started_tx.send(pdf_win::start(&w, &target, width, height, margin, done));
+            })
+            .map_err(|e| e.to_string())?;
+        return tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+            started.recv_timeout(Duration::from_secs(30)).map_err(|_| "The PDF could not be started".to_string())??;
+            match finished.recv_timeout(Duration::from_secs(300)) {
+                Ok(true) => {}
+                Ok(false) => return Err("The PDF was not written".into()),
+                Err(_) => return Err("Making the PDF took too long".into()),
+            }
+            match std::fs::metadata(&path) {
+                Ok(m) if m.len() > 0 => Ok(()),
+                _ => Err("The PDF was not written".into()),
+            }
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+    }
     #[cfg(target_os = "macos")]
     {
+        let _ = margin;
         let (done, finished) = std::sync::mpsc::channel::<bool>();
         let (started_tx, started) = std::sync::mpsc::channel::<Result<(), String>>();
         let target = path.clone();
@@ -200,9 +323,9 @@ async fn save_pdf(window: tauri::WebviewWindow, path: String, title: String, wid
         .await
         .map_err(|e| e.to_string())?
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
-        let _ = (window, path, title, width, height);
+        let _ = (window, path, title, width, height, margin);
         Err("Save as PDF is not available here: use Print".into())
     }
 }
@@ -276,7 +399,7 @@ struct MenuSpec {
 #[derive(serde::Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum ItemSpec {
-    Item { id: String, label: String, accel: Option<String>, checked: Option<bool> },
+    Item { id: String, label: String, accel: Option<String>, checked: Option<bool>, enabled: Option<bool> },
     Sep,
     Native { role: String },
 }
@@ -299,10 +422,14 @@ fn build_items(app: &AppHandle, specs: &[ItemSpec]) -> tauri::Result<Vec<Item>> 
                 "select_all" => out.push(Box::new(PredefinedMenuItem::select_all(app, None)?)),
                 _ => {}
             },
-            ItemSpec::Item { id, label, accel, checked } => match checked {
-                Some(on) => out.push(Box::new(CheckMenuItem::with_id(app, id, label, true, *on, accel.as_deref())?)),
-                None => out.push(Box::new(MenuItem::with_id(app, id, label, true, accel.as_deref())?)),
-            },
+            // A command that can't run now (Revert with nothing to revert) is greyed out.
+            ItemSpec::Item { id, label, accel, checked, enabled } => {
+                let enabled = enabled.unwrap_or(true);
+                match checked {
+                    Some(on) => out.push(Box::new(CheckMenuItem::with_id(app, id, label, enabled, *on, accel.as_deref())?)),
+                    None => out.push(Box::new(MenuItem::with_id(app, id, label, enabled, accel.as_deref())?)),
+                }
+            }
         }
     }
     Ok(out)
@@ -369,11 +496,43 @@ fn window_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
     submenu(app, "Window", &items)
 }
 
+/// Windows (and Linux): a file double-clicked in File Explorer, or opened with "Open with", arrives as an argument.
+#[cfg(any(target_os = "windows", target_os = "linux"))]
+fn file_args(args: Vec<String>, cwd: Option<&str>) -> Vec<String> {
+    args.into_iter()
+        .skip(1)
+        .filter(|a| !a.starts_with('-'))
+        .map(|a| match cwd {
+            Some(dir) if Path::new(&a).is_relative() => Path::new(dir).join(&a).to_string_lossy().into_owned(),
+            _ => a,
+        })
+        .filter(|a| Path::new(a).is_file())
+        .collect()
+}
+
 /// The Mac app and the iPhone and iPad app share this entry point. On iOS the page runs as it does
 /// on the web, so the menu bar, in-place updates and file paths are Mac-only.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    let launched_with: Vec<String> = file_args(std::env::args().collect(), None);
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    let launched_with: Vec<String> = Vec::new();
+    let builder = tauri::Builder::default();
+    // Windows: one copy of the app. Opening another file while it runs hands the file to it, in a new tab.
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+        let files = file_args(args, Some(&cwd));
+        if !files.is_empty() {
+            app.state::<PendingFiles>().0.lock().unwrap().extend(files);
+            let _ = app.emit("open-files", ());
+        }
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.unminimize();
+            let _ = w.set_focus();
+        }
+    }));
+    let builder = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init());
     // In-place updates (and the relaunch after one) are for the direct-download Mac app only.
@@ -396,7 +555,7 @@ pub fn run() {
     });
     #[cfg(desktop)]
     let builder = builder
-        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, write_text_file, write_binary_file, list_folder, write_in_folder, remove_file, print_page, save_pdf, write_share_file, quit_app, allow_exit, set_menu, hold_quit])
+        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, write_text_file, write_binary_file, rename_file, set_document, list_folder, write_in_folder, remove_file, print_page, save_pdf, write_share_file, quit_app, allow_exit, set_menu, hold_quit])
         .on_menu_event(|app, event| {
             if event.id().0 == "app:quit" || event.id().0 == "app:closeWindow" {
                 flush_then_quit(app);
@@ -449,7 +608,7 @@ pub fn run() {
         Ok(())
     });
     builder
-        .manage(PendingFiles(Mutex::new(Vec::new())))
+        .manage(PendingFiles(Mutex::new(launched_with)))
         .manage(Quitting(AtomicBool::new(false)))
         .manage(QuitHeld(AtomicBool::new(false)))
         .on_window_event(|window, event| {

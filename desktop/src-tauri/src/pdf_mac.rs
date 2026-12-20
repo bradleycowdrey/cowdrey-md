@@ -109,3 +109,15 @@ pub fn start(
     DELEGATE.with(|d| *d.borrow_mut() = Some(delegate));
     Ok(())
 }
+
+/// The window shows the open document: the file's icon in the title bar (its represented file) and, while it has
+/// unsaved changes, the dot in the close button. Runs on the main thread.
+pub fn show_document(window: *mut c_void, path: Option<&str>, edited: bool) {
+    if window.is_null() || MainThreadMarker::new().is_none() {
+        return;
+    }
+    // SAFETY: Tauri hands over the window's NSWindow, which outlives the app's windows; we are on the main thread.
+    let window: &NSWindow = unsafe { &*(window as *const NSWindow) };
+    window.setRepresentedFilename(&NSString::from_str(path.unwrap_or("")));
+    window.setDocumentEdited(edited);
+}

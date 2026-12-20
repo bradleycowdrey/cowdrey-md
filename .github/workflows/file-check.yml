@@ -1,0 +1,91 @@
+name: File management check
+
+# Checks the Word- and Acrobat-style file management (Save, Save As, Save a copy, Rename, Move to, Duplicate,
+# Revert, exports, CRLF files) and the Windows app before they go to main. It runs only for pushes to the
+# claude/optimistic-meitner-lj8k43 branch, uses no secrets, signs nothing and uploads nothing to any store or release.
+# Compiler errors are reported as annotations on the run; the unsigned Windows installer is kept as a run artifact.
+on:
+  push:
+    branches: [claude/optimistic-meitner-lj8k43]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: file-check
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web app tests (all, and file management)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - working-directory: desktop
+        run: npm ci
+      - run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: index.html is built from src/
+        run: python3 build.py && git diff --exit-code index.html artifact.html
+      - name: File management tests
+        run: node tests/files.mjs 2>&1 | tee files.log; test ${PIPESTATUS[0]} -eq 0 || { grep -A1 '^FAIL' files.log | sed 's/^/::error::/'; exit 1; }
+      - name: All other tests
+        run: node tests/e2e.mjs 2>&1 | tee e2e.log; test ${PIPESTATUS[0]} -eq 0 || { grep -A1 '^FAIL' e2e.log | sed 's/^/::error::/'; exit 1; }
+
+  mac:
+    name: Mac app compiles (direct download and App Store builds)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - working-directory: desktop
+        run: npm ci && node build.mjs
+      - name: Direct-download build
+        working-directory: desktop/src-tauri
+        run: cargo check --locked 2>&1 | tee check.log; test ${PIPESTATUS[0]} -eq 0 || { grep -E '^error' -A12 check.log | head -80 | sed 's/^/::error::/'; exit 1; }
+      # As in mac-app-store.yml: the App Store config selects its own capabilities (no updater).
+      - name: Mac App Store build
+        working-directory: desktop/src-tauri
+        run: TAURI_CONFIG="$(cat tauri.appstore.conf.json)" cargo check --locked --no-default-features --features app-store 2>&1 | tee check.log; test ${PIPESTATUS[0]} -eq 0 || { grep -E '^error' -A12 check.log | head -80 | sed 's/^/::error::/'; exit 1; }
+
+  windows:
+    name: Windows installer builds
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+      - working-directory: desktop
+        run: npm ci && node build.mjs
+      - name: Build the installer
+        working-directory: desktop
+        shell: bash
+        run: npx tauri build --bundles nsis,msi 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0 || { grep -E '^error|failed' -A12 build.log | head -80 | sed 's/^/::error::/'; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cowdrey.MD-windows
+          path: |
+            desktop/src-tauri/target/release/bundle/nsis/*.exe
+            desktop/src-tauri/target/release/bundle/msi/*.msi

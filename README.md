@@ -4,12 +4,13 @@ A Markdown editor by **Bradley Cowdrey** · [bradcowdrey.com](https://bradcowdre
 
 It combines MacDown's side-by-side writing, a Docs-style title bar, menus and paper page, and a Word-style ribbon, ruler and status bar. It is one self-contained web page with no build server and no backend.
 
-### [⬇ Download for Mac](https://github.com/bradleycowdrey/cowdrey-md/releases/latest/download/Cowdrey.MD.dmg) · [⬇ Download for Android](https://github.com/bradleycowdrey/cowdrey-md/releases/latest/download/Cowdrey.MD.apk) · [⬇ iPhone and iPad (App Store)](https://apps.apple.com/app/id6826704085) · [Open in your browser](https://bradcowdrey.com/cowdrey-md)
+### [⬇ Download for Mac](https://github.com/bradleycowdrey/cowdrey-md/releases/latest/download/Cowdrey.MD.dmg) · [⬇ Download for Windows](https://github.com/bradleycowdrey/cowdrey-md/releases/latest/download/Cowdrey.MD-Setup.exe) · [⬇ Download for Android](https://github.com/bradleycowdrey/cowdrey-md/releases/latest/download/Cowdrey.MD.apk) · [⬇ iPhone and iPad (App Store)](https://apps.apple.com/app/id6826704085) · [Open in your browser](https://bradcowdrey.com/cowdrey-md)
 
 [![Cowdrey.MD on the Mac in dark mode: Markdown on the left and the printed page on the right. Click to open it in your browser.](docs/app-store/mac-1-split.png)](https://bradcowdrey.com/cowdrey-md)
 
 **Free. Forever.**
 - **Mac:** a `.dmg` for Apple silicon and Intel Macs. Open it and drag Cowdrey.MD into Applications. It's signed with an Apple Developer ID and notarized by Apple, so it opens with a double-click, and it keeps itself up to date. A Mac App Store version is in Apple's App Review; until it's out, the `.dmg` is the way to get the Mac app.
+- **Windows 10 and 11 (64-bit):** `Cowdrey.MD-Setup.exe`. Run it to install. It isn't signed with a Windows code-signing certificate yet, so Microsoft Defender SmartScreen may say it doesn't recognize the app: click **More info**, then **Run anyway**. Help → Check for updates finds new versions.
 - **Android 8.0 or later:** an `.apk` signed with the Cowdrey.MD upload key. Open it on your phone and tap Install; later versions come from ··· → Check for updates. Google Play: a closed test is coming soon.
 - **iPhone and iPad (iOS 15 or later):** get it free on the [App Store](https://apps.apple.com/app/id6826704085), and it updates like any other app. To try new versions before they reach the App Store, join the beta with Apple's TestFlight: [testflight.apple.com/join/bDgfhxge](https://testflight.apple.com/join/bDgfhxge).
 - **Any browser:** [bradcowdrey.com/cowdrey-md/app](https://bradcowdrey.com/cowdrey-md/app).
@@ -18,6 +19,7 @@ It combines MacDown's side-by-side writing, a Docs-style title bar, menus and pa
 
 ## What's new
 
+- **2.2.0: files work like Word and Acrobat, and Cowdrey.MD for Windows.** Save a copy, Duplicate, Rename (renames the file), Move to and Revert to saved in the File menu; Save As and exports start in the document's folder; the window shows the file's name and unsaved changes; safer saving; Windows line endings kept. And a Windows installer, built with every release.
 - **2.1.1: Save as PDF.** Save as PDF… on the Mac writes the PDF straight to the file you choose; Save PDF… saves to Files on iPhone and iPad and through the Save to picker on Android; the web app saves it from the print dialog.
 - **2.1.0: a new look.** A new app icon in the Cowdrey family style, shown in the app's title bar too; diagram labels that always fit; new App Store screenshots; and a Google Play closed test, whose copy is updated by Play.
 - **2.0.2: Android and the Mac work like the iPhone.** The Android share sheet for Markdown, Word, web pages and PDF; a Mac share menu; the Mac picks up files changed in other apps; Appearance in the Mac View menu.
@@ -104,7 +106,7 @@ python3 build.py
 
 ## Tests
 
-`tests/e2e.mjs` drives the real app in Chromium through 90 scenarios: editing commands, lists, find and replace, tables, pictures, attempted script injection, math and diagrams, tabs and documents, search, folders and pins, version history, sync folders, files kept in place on iPhone, persistence, export (including a Word document checked part by part), printing, clipboard, sync scroll, zoom, themes, accessibility and large-document speed. It also covers the phone layout (Edit and Done, panels, Back, pinch, edge swipe), the iPhone and Android apps (share sheet, file picker, Open with, update checks), status bars, and touch screens. Two audits run as well: every arrow and chevron control must respond or be greyed out, and no control may appear only on hover. `tests/matrix.mjs` runs every command at five window sizes in light and dark. GitHub Actions runs it on every push (`.github/workflows/tests.yml`).
+`tests/e2e.mjs` drives the real app in Chromium through 90 scenarios: editing commands, lists, find and replace, tables, pictures, attempted script injection, math and diagrams, tabs and documents, search, folders and pins, version history, sync folders, files kept in place on iPhone, persistence, export (including a Word document checked part by part), printing, clipboard, sync scroll, zoom, themes, accessibility and large-document speed. It also covers the phone layout (Edit and Done, panels, Back, pinch, edge swipe), the iPhone and Android apps (share sheet, file picker, Open with, update checks), status bars, and touch screens. Two audits run as well: every arrow and chevron control must respond or be greyed out, and no control may appear only on hover. `tests/files.mjs` checks file management against how Word and Acrobat behave, in the Mac and Windows apps: Save, Save As, Save a copy, Rename, Move to, Duplicate, Revert to saved, exports, read-only files, Windows line endings and the window title. `tests/matrix.mjs` runs every command at five window sizes in light and dark. GitHub Actions runs it on every push (`.github/workflows/tests.yml`).
 
 ```sh
 (cd desktop && npm ci) && npm install --no-save playwright && npx playwright install chromium
@@ -123,6 +125,10 @@ bradcowdrey.com serves this repository's GitHub Pages copy (`https://bradleycowd
 Download the latest `.dmg` from [Releases](https://github.com/bradleycowdrey/cowdrey-md/releases/latest). It runs on Apple silicon and Intel Macs and works offline.
 
 The Mac app checks for a newer release once a day (and from **Help → Check for updates…**). With update signing set up, **Install and restart** downloads the signed update, saves your work, replaces the app and reopens it; otherwise it offers the new DMG. Without that secret, `node desktop/sign-update.mjs <private-key> "<notes>"` signs the released bundle and writes `updates/latest.json`; pushing it publishes the update. Automatic signing needs one repository secret, `TAURI_SIGNING_PRIVATE_KEY`, holding the private key that matches the public key in `desktop/src-tauri/tauri.conf.json`. The DMG is built by GitHub Actions (`.github/workflows/mac-app.yml`) whenever the version in `desktop/src-tauri/tauri.conf.json` changes on `main`, a tag such as `v1.0.1` is pushed, or the workflow is run by hand. The `desktop/` folder wraps `index.html` with [Tauri](https://tauri.app) and copies every library in, so nothing loads from the internet. Releases are signed with the Developer ID certificate and notarized by Apple when the `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`, `CODESIGN_IDENTITY`, `NOTARY_APPLE_ID`, `NOTARY_PASSWORD` and `NOTARY_TEAM_ID` secrets are set; Apple's notarization can add anywhere from a few minutes to over an hour to a release build.
+
+## Windows app
+
+The same Tauri project builds the Windows app: the `windows` job in `.github/workflows/mac-app.yml` runs after the Mac DMG is built and adds the installer `Cowdrey.MD_<version>_x64-setup.exe` (NSIS), `Cowdrey.MD_<version>_x64_en-US.msi` and a fixed-name `Cowdrey.MD-Setup.exe` to the same release. With `TAURI_SIGNING_PRIVATE_KEY` set, it also adds Windows to the release's `latest.json`, so installed copies update in place. Windows uses the in-app menus (no second menu bar), Ctrl shortcuts, Show in File Explorer, and Save as PDF through WebView2 (`src/pdf_win.rs`). Files opened from File Explorer arrive as command-line arguments; a second launch hands them to the running app (tauri-plugin-single-instance). The installer is unsigned: a Windows code-signing certificate would remove the SmartScreen warning.
 
 ## Mac App Store app
 

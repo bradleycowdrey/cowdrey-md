@@ -8,6 +8,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+const isWindows = /^Win/.test(navigator.platform || '') || (!navigator.platform && /Windows/.test(navigator.userAgent)); // the Windows desktop app
 // The iPhone, iPad and Android apps run the page as it runs on the web: no file paths, menu bar or
 // self-updates. Only the Mac app gets TAURI; MOBILE_APP keeps the native bridge for links, files and sharing.
 const NATIVE = window.__TAURI__ || null;
@@ -1298,12 +1299,31 @@ function autoTitle() {
   t = (t || 'Untitled document').slice(0, 80);
   if (t !== d.title) { d.title = t; markDirty(d.id); scheduleSave(); if (document.activeElement !== titleInput) titleInput.value = t; renderTabs(); renderDocsList(); }
 }
+// The title box renames the document. A document saved as a file is renamed on disk once the name is entered
+// (Enter or leaving the box), not on every keystroke; Escape puts the old name back, as in Finder and Word.
+let titleBefore = null;
+const fileTitled = (d) => !!(TAURI && d && d.path);
+titleInput.addEventListener('focus', () => { const d = cur(); titleBefore = d ? { title: d.title, autoTitle: d.autoTitle } : null; });
 titleInput.addEventListener('input', () => {
-  const d = cur(); d.title = titleInput.value.trim() || 'Untitled document'; d.autoTitle = false; d.updated = Date.now();
+  const d = cur(); if (fileTitled(d)) return;
+  d.title = titleInput.value.trim() || 'Untitled document'; d.autoTitle = false; d.updated = Date.now();
   markDirty(d.id); scheduleSave(); renderTabs(); renderDocsList();
   if (S.lib && d.lib) scheduleRenameMove();
 });
-titleInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); cm.focus(); } });
+titleInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && titleBefore) {
+    const d = cur();
+    if (d && !fileTitled(d) && d.title !== titleBefore.title) { d.title = titleBefore.title; d.autoTitle = titleBefore.autoTitle; markDirty(d.id); scheduleSave(); renderTabs(); renderDocsList(); }
+    titleInput.value = d ? d.title : '';
+  }
+  if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); cm.focus(); }
+});
+titleInput.addEventListener('blur', () => {
+  const d = cur(); titleBefore = null;
+  if (!fileTitled(d)) return;
+  const v = titleInput.value.trim();
+  if (v && v !== d.title) renameTo(d, v); else titleInput.value = d.title;
+});
 
 function openDoc(id) {
   const d = docs.find((x) => x.id === id); if (!d) return;
@@ -1390,6 +1410,7 @@ function setEmpty(on) {
     titleInput.value = ''; titleInput.disabled = true;
     renderTabs(); renderDocsList(); renderNoDocs(); updateOutline();
     document.title = 'Cowdrey.MD';
+    updateWindowDoc();
     setTimeout(() => $('#noDocs .btn.primary')?.focus(), 0);
   } else {
     cm.setOption('readOnly', false); titleInput.disabled = false;
@@ -1421,9 +1442,20 @@ function selectTab(n) { // 1-based; 9 means the last tab, as in most apps
   const id = n === 9 ? S.openTabs[S.openTabs.length - 1] : S.openTabs[n - 1];
   if (id && id !== currentId) openDoc(id);
 }
+// Duplicate: an untitled copy, in a new tab beside the original, that is saved only when you choose where
+// (macOS File › Duplicate). Save starts in the original's folder.
 function duplicateDoc(id) {
   const d = docs.find((x) => x.id === id); if (!d) return;
-  newDoc(d.content, d.title + ' copy');
+  const content = id === currentId && !isEmpty() ? cm.getValue() : d.content;
+  const n = makeDoc(content, (d.path ? stripExt(baseName(d.path)) : d.title) + ' copy', false);
+  if (d.path) n.saveDir = dirName(d.path); else if (d.saveDir) n.saveDir = d.saveDir;
+  if (d.folder) n.folder = d.folder;
+  n.eol = d.eol; n.bom = d.bom;
+  docs.unshift(n); markDirty(n.id);
+  const i = S.openTabs.indexOf(id);
+  S.openTabs.splice(i < 0 ? S.openTabs.length : i + 1, 0, n.id);
+  persist(); openDoc(n.id); cm.focus();
+  return n;
 }
 function newDocSilently() { const d = makeDoc(); docs.unshift(d); markDirty(d.id); persist(); return d; }
 function deleteDoc(id) {
@@ -1443,8 +1475,21 @@ function removeDoc(id, { quiet = false } = {}) {
   else { persist(); renderTabs(); renderDocsList(); }
   if (!quiet) toast(`Deleted “${d.title}”`);
 }
+// Desktop apps: the window is titled with the file's name and marked when it has unsaved changes (the dot in the
+// Mac close button, with the file's icon in the title bar), as in Word and Acrobat.
+let lastWinDoc = '';
+function updateWindowDoc() {
+  if (!TAURI) return;
+  const d = isEmpty() ? null : cur();
+  const a = { title: d ? (d.path ? baseName(d.path) : d.title) : 'Cowdrey.MD', path: (d && d.path) || null, edited: !!(d && isUnsaved(d)) };
+  const j = JSON.stringify(a); if (j === lastWinDoc) return;
+  lastWinDoc = j;
+  TAURI.core.invoke('set_document', a).catch(() => {});
+  if (typeof updateNativeMenu === 'function') updateNativeMenu(); // Revert to saved, Move to… and Show in Finder follow the document
+}
 function renderTabs() {
   if (typeof syncDisabled === 'function' && C.undo) syncDisabled(); // a different document has its own undo history
+  updateWindowDoc();
   if (mobileReady) mobileTitle();
   const el = $('#docTabs');
   el.setAttribute('role', 'tablist'); el.setAttribute('aria-label', 'Open documents');
@@ -1475,7 +1520,7 @@ function tabMenu(tab) {
   const html = item('close', 'x', 'Close tab') + item('others', 'copy-x', 'Close other tabs', S.openTabs.length < 2)
     + item('right', 'arrow-right-to-line', 'Close tabs to the right', i === S.openTabs.length - 1) + item('all', 'circle-x', 'Close all tabs')
     + '<div class="msep"></div>' + item('rename', 'pencil-line', 'Rename') + item('dup', 'files', 'Duplicate')
-    + (TAURI && d.path ? '<div class="msep"></div>' + item('reveal', 'folder-search', 'Show in Finder') + item('path', 'clipboard-copy', 'Copy file path') : '');
+    + (TAURI && d.path ? '<div class="msep"></div>' + item('reveal', 'folder-search', C.revealFile.label) + item('path', 'clipboard-copy', 'Copy file path') : '');
   openPopover(tab.querySelector('.open'), html, (e) => {
     const b = e.target.closest('[data-ta]'); if (!b || b.disabled) return;
     closePopover();
@@ -1827,8 +1872,10 @@ const scheduleLinkSave = debounce(() => { for (const d of docs) if (isLinked(d) 
 async function refreshPath(d) {
   if (!TAURI || !d || !d.path || d.diskContent == null || d.content !== d.diskContent) return;
   let f; try { f = await TAURI.core.invoke('read_text_file', { path: d.path }); } catch { return; }
-  if (!f || typeof f.content !== 'string' || f.content === d.diskContent || d.content !== d.diskContent) return;
-  applyText(d, f.content, 'remote'); d.diskContent = f.content; markDirty(d.id); scheduleSave();
+  if (!f || typeof f.content !== 'string') return;
+  const t = fromDisk(f.content);
+  if (t.text === d.diskContent || d.content !== d.diskContent) return;
+  applyText(d, t.text, 'remote'); d.diskContent = t.text; takeDiskFormat(d, t); markDirty(d.id); scheduleSave();
 }
 async function refreshLinked(d) {
   if (!isLinked(d) || linkBusy.has(d.id)) return;
@@ -2038,7 +2085,7 @@ async function saveFile(name, data, mime) {
   if (TAURI) {
     const ext = name.split('.').pop();
     try {
-      const path = await TAURI.dialog.save({ defaultPath: name, filters: [{ name: FILTER_NAMES[ext] || ext.toUpperCase(), extensions: [ext] }] });
+      const path = await TAURI.dialog.save({ defaultPath: besideDoc(cur(), name), filters: [{ name: FILTER_NAMES[ext] || ext.toUpperCase(), extensions: [ext] }] });
       if (!path) return null;
       if (binary) await TAURI.core.invoke('write_binary_file', { path, base64: toBase64(data) });
       // An export is not a document the app reopens, so it keeps no bookmark (Mac App Store build).
@@ -2164,7 +2211,7 @@ async function savePdf(path) {
   const name = slugFile(d.title) + '.pdf';
   if (TAURI) {
     if (!path) {
-      try { path = await TAURI.dialog.save({ defaultPath: name, filters: [{ name: 'PDF', extensions: ['pdf'] }] }); }
+      try { path = await TAURI.dialog.save({ defaultPath: besideDoc(d, name), filters: [{ name: 'PDF', extensions: ['pdf'] }] }); }
       catch (e) { toast(`Could not save: ${e}`); return null; }
       if (!path) return null;
     }
@@ -2583,7 +2630,7 @@ cmd('saveAll', { label: 'Save all', icon: 'save-all', key: 'Mod-Alt-Shift-s', gl
 cmd('saveNow', { label: 'Save', icon: 'save', key: 'Mod-s', global: true, run: () => { markDirty(); if (TAURI) return saveToDisk(false); if (persist()) toast(MOBILE_APP ? 'Saved on this device' : 'Saved to this browser'); } });
 cmd('saveAs', { label: TAURI ? 'Save as…' : ANDROID_APP ? 'Save as a file…' : 'Save to Files…', icon: 'save', key: 'Mod-Shift-s', global: true, hidden: () => !TAURI && !MOBILE_APP, run: () => TAURI ? saveToDisk(true) : saveLinkedAs() });
 cmd('syncFolder', { label: 'Sync folder…', icon: 'folder-sync', hidden: () => !LIB_KIND, run: showSyncFolder });
-cmd('saveMd', { label: MOBILE_APP ? 'Share Markdown (.md)…' : 'Download Markdown (.md)', icon: 'file-down', run: () => saveFile(slugFile(cur().title) + '.md', cm.getValue(), 'text/markdown') });
+cmd('saveMd', { label: MOBILE_APP ? 'Share Markdown (.md)…' : 'Download Markdown (.md)', icon: 'file-down', run: () => saveFile(slugFile(cur().title) + '.md', TAURI ? toDisk(cur(), cm.getValue()) : cm.getValue(), 'text/markdown') });
 cmd('exportDocx', { label: MOBILE_APP ? 'Share Word document (.docx)…' : 'Download Word document (.docx)', icon: 'file-type-2', run: exportDocx });
 cmd('exportHtml', { label: MOBILE_APP ? 'Share web page (.html)…' : 'Download web page (.html)', icon: 'file-code-2', run: exportHtml });
 cmd('copyRich', { label: 'Copy for Docs or Word', icon: 'clipboard-copy', key: 'Mod-Alt-Shift-c', global: true, run: copyRich });
@@ -2593,7 +2640,12 @@ cmd('print', { label: 'Print…', icon: 'printer', key: 'Mod-p', global: true, h
 cmd('exportPdf', { label: MOBILE_APP ? 'Save PDF…' : 'Save as PDF…', icon: 'file-text', key: 'Mod-Alt-p', global: true, hidden: () => inArtifact(), run: () => savePdf() });
 cmd('sharePdf', { label: 'Share PDF…', icon: 'share', global: true, hidden: () => !MOBILE_APP || inArtifact(), run: () => printDoc(true) });
 cmd('shareDoc', { label: 'Share…', icon: 'share', hidden: () => !TAURI, run: () => macShare(slugFile(cur().title) + '.md', cm.getValue()) });
-cmd('renameDoc', { label: 'Rename', icon: 'pencil-line', run: () => { titleInput.focus(); titleInput.select(); } });
+cmd('renameDoc', { label: TAURI ? 'Rename…' : 'Rename', icon: 'pencil-line', run: () => { if (TAURI) return renameDialog(); titleInput.focus(); titleInput.select(); } });
+cmd('duplicateDoc', { label: 'Duplicate', icon: 'files', run: () => duplicateDoc(currentId) });
+cmd('saveCopy', { label: 'Save a copy…', icon: 'copy-plus', hidden: () => !TAURI, run: saveCopy });
+cmd('moveDoc', { label: 'Move to…', icon: 'folder-input', hidden: () => !TAURI, disabled: () => !(cur() && cur().path), run: moveDoc });
+cmd('revertDoc', { label: 'Revert to saved…', icon: 'rotate-ccw', hidden: () => !TAURI, disabled: () => !isUnsaved(cur()), run: revertDialog });
+cmd('revealFile', { label: isWindows ? 'Show in File Explorer' : 'Show in Finder', icon: 'folder-search', hidden: () => !TAURI, disabled: () => !(cur() && cur().path), run: () => TAURI.opener.revealItemInDir(cur().path).catch((err) => toast(`Could not show the file: ${err}`)) });
 cmd('deleteDoc', { label: 'Delete document…', icon: 'trash-2', run: () => openDialog({ title: `Delete “${cur().title}”?`, body: `<p>This removes the document from ${NATIVE ? 'this device' : 'this browser'}. It cannot be undone.</p>`, actions: [{ label: 'Keep it' }, { label: 'Delete', danger: true, run: () => deleteDoc(currentId) }] }) });
 
 cmd('undo', { label: 'Undo', icon: 'undo-2', hint: 'Mod-z', disabled: () => !cm.historySize().undo, run: () => { cm.undo(); cm.focus(); } });
@@ -2690,7 +2742,7 @@ function rebuild() { saveSettings(); buildMd(); render(); refreshState(); }
 window.__cowdreyTest = Object.freeze({ commands: () => Object.keys(C), label: (id) => C[id] && C[id].label, hidden: (id) => !!(C[id] && C[id].hidden && C[id].hidden()), run: (id) => runCmd(id), settings: () => JSON.parse(JSON.stringify(S)) });
 // With no document open, only commands that don't act on a document run.
 const WORKS_WITHOUT_DOC = new Set(['newDoc', 'openFile', 'openRecent', 'pasteDoc', 'reopenTab', 'saveAll', 'guide', 'shortcuts', 'legal', 'about', 'checkUpdates', 'toggleOutline', 'toggleRail', 'fullscreen']);
-function runCmd(id, anchor) { const c = C[id]; if (!c) return; closePopover(); if (isEmpty() && !WORKS_WITHOUT_DOC.has(id)) return; c.run(anchor); refreshState(); }
+function runCmd(id, anchor) { const c = C[id]; if (!c) return; closePopover(); if (isEmpty() && !WORKS_WITHOUT_DOC.has(id)) return; if (c.disabled && c.disabled() && !['undo', 'redo'].includes(id)) return; c.run(anchor); refreshState(); }
 
 /* key handling */
 const KEYMAP = {};
@@ -2726,7 +2778,7 @@ document.addEventListener('keydown', (e) => {
    Menubar (Docs)
    ================================================================ */
 const MENUS = [
-  ['File', ['newDoc', 'openFile', 'openRecent', 'pasteDoc', '-', 'saveNow', 'saveAs', 'saveAll', 'renameDoc', 'history', 'syncFolder', '-', 'closeTab', 'closeOtherTabs', 'closeAllTabs', 'reopenTab', '-', 'saveMd', 'exportDocx', 'exportHtml', 'exportPdf', 'sharePdf', 'print', 'shareDoc', '-', 'copyRich', 'copyMd', 'copyHtml', '-', 'deleteDoc']],
+  ['File', ['newDoc', 'openFile', 'openRecent', 'pasteDoc', '-', 'closeTab', 'closeOtherTabs', 'closeAllTabs', 'reopenTab', '-', 'saveNow', 'saveAs', 'saveCopy', 'saveAll', '-', 'duplicateDoc', 'renameDoc', 'moveDoc', 'revertDoc', 'revealFile', 'history', 'syncFolder', '-', 'saveMd', 'exportDocx', 'exportHtml', 'exportPdf', 'sharePdf', 'print', 'shareDoc', '-', 'copyRich', 'copyMd', 'copyHtml', '-', 'deleteDoc']],
   ['Edit', ['undo', 'redo', '-', 'selectAll', 'find', 'replace', '-', 'formatTable', 'clearFormat']],
   ['View', ['view_editor', 'view_split', 'view_preview', '-', 'toggleOutline', 'toggleRail', 'toggleRuler', 'toggleGuides', 'toggleLineNumbers', 'toggleCodeLines', 'toggleWrap', '-', 'toggleFocus', 'toggleTypewriter', 'toggleSync', '-', 'theme_system', 'theme_light', 'theme_dark', '-', 'zoomIn', 'zoomOut', 'zoomFit', 'zoom100', 'fullscreen', '-', 'nextTab', 'prevTab']],
   ['Insert', ['image', 'imageUrl', 'table', 'link', '-', 'codeBlock', 'math', 'diagram', 'callout', 'details', '-', 'footnote', 'deflist', 'hr', 'toc', 'date', 'frontMatter']],
@@ -2966,7 +3018,7 @@ function nativeMenuSpec() {
       let accel = toAccelerator(c.key || c.hint);
       if (accel && usedAccels.has(accel)) accel = null; // a shortcut belongs to one menu item
       if (accel) usedAccels.add(accel);
-      items.push({ kind: 'item', id: 'cmd:' + id, label: c.label, accel, checked: c.checked ? !!c.checked() : null });
+      items.push({ kind: 'item', id: 'cmd:' + id, label: c.label, accel, checked: c.checked ? !!c.checked() : null, enabled: !(c.disabled && c.disabled()) });
     }
     while (items.length && items[items.length - 1].kind === 'sep') items.pop();
     return { title, items };
@@ -2974,7 +3026,7 @@ function nativeMenuSpec() {
 }
 let lastMenuJson = '';
 const updateNativeMenu = debounce(() => {
-  if (!TAURI) return;
+  if (!TAURI || isWindows) return; // Windows: the in-app menus are the menu bar, so there is no second one above them
   const spec = nativeMenuSpec(), json = JSON.stringify(spec);
   if (json === lastMenuJson) return;
   lastMenuJson = json;
@@ -3315,6 +3367,7 @@ cm.on('change', () => {
   // show or clear the tab's unsaved-changes dot as soon as it changes
   const tab = document.querySelector(`.doc-tab[data-id="${d.id}"]`);
   if (tab && tab.classList.contains('unsaved') !== isUnsaved(d)) renderTabs();
+  updateWindowDoc();
 });
 cm.on('blur', () => { tabEscape = false; });
 cm.on('cursorActivity', () => {
@@ -3414,12 +3467,13 @@ async function checkForUpdates(manual) {
   const latest = String(rel.tag_name || '').replace(/^v/i, '');
   if (!latest || !isNewer(latest, current)) { if (manual) toast(`You have the latest version (${current}).`); return; }
   if (!manual && store.get(KEY + ':skipVersion', '') === latest) return;
-  const file = (rel.assets || []).find((a) => (ANDROID_APP ? /\.apk$/i : /\.dmg$/i).test(a.name));
+  const file = (rel.assets || []).find((a) => (ANDROID_APP ? /\.apk$/i : isWindows ? /setup\.exe$|\.msi$/i : /\.dmg$/i).test(a.name));
   const notes = updateNotes(rel.body);
   openDialog({
     title: `Cowdrey.MD ${latest} is available`,
     body: `<p>You have version ${esc(current)}. ${ANDROID_APP
       ? 'Download the new version, then open it and tap <b>Update</b>. It installs over this one, and your documents are kept.'
+      : isWindows ? 'Download the new installer and run it. It installs over this version, and your documents are kept.'
       : 'Download the new version, open it, and drag Cowdrey.MD into Applications to replace this one. Your documents are kept.'}</p>${notesBlock(notes)}`,
     actions: [
       { label: 'Skip this version', run: () => { store.set(KEY + ':skipVersion', latest); } },
@@ -3429,11 +3483,24 @@ async function checkForUpdates(manual) {
   });
 }
 const stripExt = (n) => n.replace(/\.(md|markdown|mdown|mkdn?|txt)$/i, '');
-// Recently opened or saved files (Mac app), newest first.
-function rememberRecent(path) {
-  const list = (store.get(KEY + ':recent', []) || []).filter((p) => p !== path);
+// Recently opened or saved files (Mac app), newest first. `replaces`: the file's old path, after Rename or Move To.
+function rememberRecent(path, replaces) {
+  const list = (store.get(KEY + ':recent', []) || []).filter((p) => p !== path && p !== replaces);
   list.unshift(path); store.set(KEY + ':recent', list.slice(0, 12));
 }
+// A file's text as it is on disk: line endings are shown as \n and a byte-order mark is left out, and both are put
+// back when the file is saved (a file from Windows keeps its CRLF line endings), as Word and other editors do.
+function fromDisk(raw) {
+  let text = String(raw == null ? '' : raw);
+  const bom = text.charCodeAt(0) === 0xFEFF; if (bom) text = text.slice(1);
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  return { text: text.replace(/\r\n?/g, '\n'), eol, bom };
+}
+const toDisk = (d, text) => (d && d.bom ? '\uFEFF' : '') + (d && d.eol === '\r\n' ? text.replace(/\n/g, '\r\n') : text);
+function takeDiskFormat(d, f) { d.eol = f.eol === '\r\n' ? f.eol : undefined; d.bom = f.bom || undefined; }
+// Where Save As, Save a copy and the exports start: beside the document's file (or, for a duplicate, the original's).
+const besideDoc = (d, name) => (d && d.path ? joinPath(dirName(d.path), name) : d && d.saveDir ? joinPath(d.saveDir, name) : name);
+const MD_FILTER = [{ name: 'Markdown', extensions: ['md'] }];
 function showRecent(anchor) {
   const list = store.get(KEY + ':recent', []) || [];
   if (!list.length) { toast('No recent files yet'); return; }
@@ -3472,17 +3539,26 @@ async function saveAll() {
   if (ok) toast(unsaved.length === 1 ? `Saved ${baseName(unsaved[0].path)}` : `Saved ${unsaved.length} files`);
   return ok;
 }
+// The only tab shows a document nobody has worked on (the welcome page, or a new empty one): a file opened now takes
+// its place, as a file opened in Word replaces the blank document it starts with.
+function pristineTab() {
+  if (S.openTabs.length !== 1) return null;
+  const d = docs.find((x) => x.id === S.openTabs[0]);
+  return d && !d.path && !d.link && !d.lib && (d.content === WELCOME || (!d.content.trim() && d.autoTitle)) ? d : null;
+}
 function openPathsAsDocs(files) {
   let last;
-  for (const f of files) {
+  const blank = files.length ? pristineTab() : null;
+  for (const raw of files) {
+    const f = { ...raw, ...fromDisk(raw.content) };
     const existing = docs.find((d) => d.path === f.path);
     if (existing) {
       last = existing; rememberRecent(f.path);
-      if (f.content !== existing.diskContent) {
+      if (f.text !== existing.diskContent) {
         if (existing.content === existing.diskContent) {
           // no unsaved edits here, so take the newer copy from disk
-          existing.content = existing.diskContent = f.content; existing.updated = Date.now();
-          cmDocs.get(existing.id)?.setValue(f.content);
+          existing.content = existing.diskContent = f.text; existing.updated = Date.now(); takeDiskFormat(existing, f);
+          cmDocs.get(existing.id)?.setValue(f.text);
           markDirty(existing.id);
         } else {
           toast(`${f.name} changed on disk. Your unsaved version is kept; use Save as to keep both.`);
@@ -3490,14 +3566,18 @@ function openPathsAsDocs(files) {
       }
       continue;
     }
-    last = makeDoc(f.content, stripExt(f.name), false);
-    last.path = f.path; last.diskContent = f.content;
+    last = makeDoc(f.text, stripExt(f.name), false);
+    last.path = f.path; last.diskContent = f.text; takeDiskFormat(last, f);
     rememberRecent(f.path);
     docs.unshift(last); markDirty(last.id);
   }
   if (last) {
     // Every file opened gets a tab, not just the last one; the last is shown.
     for (const f of files) { const d = docs.find((x) => x.path === f.path); if (d && !S.openTabs.includes(d.id)) S.openTabs.push(d.id); }
+    if (blank && blank.id !== last.id && S.openTabs.includes(last.id)) {
+      S.openTabs = S.openTabs.filter((x) => x !== blank.id);
+      if (!blank.content.trim()) { const i = docs.indexOf(blank); if (i >= 0) { docs.splice(i, 1); cmDocs.delete(blank.id); dirtyIds.delete(blank.id); deletedIds.add(blank.id); } }
+    }
     persist(); openDoc(last.id);
   }
 }
@@ -3512,46 +3592,156 @@ async function openNative() {
   } catch (e) { toast(`Could not open: ${e}`); }
 }
 async function writeToPath(d, path, contents) {
-  await TAURI.core.invoke('write_text_file', { path, contents });
-  d.path = path; d.diskContent = contents; markDirty(d.id); persist();
+  await TAURI.core.invoke('write_text_file', { path, contents: toDisk(d, contents) });
+  d.path = path; d.diskContent = contents; d.saveDir = undefined; markDirty(d.id); persist();
   rememberRecent(path); renderTabs();
   toast(`Saved ${baseName(path)}`);
 }
+// A save that failed: say why, and offer Save As, as Word does for a read-only file.
+function saveFailed(path, e) {
+  const why = String(e && e.message || e);
+  const denied = /denied|permission|read-only|not permitted|os error (1|5|13|30)\b/i.test(why);
+  openDialog({
+    title: `Couldn’t save “${baseName(path)}”`,
+    body: `<p>${denied ? 'The file is read-only, or Cowdrey.MD isn’t allowed to change it.' : esc(why)}</p><p>Your changes are kept. To keep them in a file, use Save As… and choose another name or folder.</p>`,
+    actions: [{ label: 'Cancel' }, { label: 'Save As…', primary: true, run: () => { setTimeout(() => saveToDisk(true), 0); } }],
+  });
+}
+// Save (Cmd/Ctrl+S) and Save As (Shift+Cmd/Ctrl+S). Resolves true when the document was written to a file.
 async function saveToDisk(saveAs) {
-  const d = cur();
+  const d = cur(); if (!d) return false;
   if (d.autoTitle) render();
   persist();
   const contents = cm.getValue();
   if (d.path && !saveAs) {
-    try {
-      let onDisk = null;
-      try { onDisk = (await TAURI.core.invoke('read_text_file', { path: d.path })).content; } catch {}
-      if (onDisk !== null && d.diskContent !== undefined && onDisk !== d.diskContent && onDisk !== contents) {
-        openDialog({
-          title: `${baseName(d.path)} changed on disk`,
-          body: '<p>Another app changed this file after you opened it. Saving now replaces those changes with your version.</p>',
-          actions: [{ label: 'Cancel' }, { label: 'Save as…', run: () => { setTimeout(() => saveToDisk(true), 0); } }, { label: 'Replace', danger: true, run: () => { writeToPath(d, d.path, contents).catch((e) => toast(`Could not save: ${e}`)); } }],
-        });
-        return;
-      }
-      await writeToPath(d, d.path, contents);
-    } catch (e) { toast(`Could not save: ${e}`); }
-    return;
+    let onDisk = null;
+    try { onDisk = fromDisk((await TAURI.core.invoke('read_text_file', { path: d.path })).content).text; } catch {}
+    if (onDisk !== null && d.diskContent !== undefined && onDisk !== d.diskContent && onDisk !== contents) {
+      return new Promise((resolve) => openDialog({
+        title: `${baseName(d.path)} changed on disk`,
+        body: '<p>Another app changed this file after you opened it. Saving now replaces those changes with your version.</p>',
+        actions: [{ label: 'Cancel', run: () => resolve(false) }, { label: 'Save As…', run: () => { setTimeout(() => saveToDisk(true).then(resolve), 0); } },
+          { label: 'Replace', danger: true, run: () => { writeToPath(d, d.path, contents).then(() => resolve(true), (e) => { saveFailed(d.path, e); resolve(false); }); } }],
+      }));
+    }
+    try { await writeToPath(d, d.path, contents); return true; } catch (e) { saveFailed(d.path, e); return false; }
   }
-  try {
-    const path = await TAURI.dialog.save({ defaultPath: slugFile(d.title) + '.md', filters: [{ name: 'Markdown', extensions: ['md'] }] });
-    if (!path) return;
-    await writeToPath(d, path, contents);
-    d.title = stripExt(baseName(path)); d.autoTitle = false; titleInput.value = d.title;
-    markDirty(d.id); persist(); renderTabs(); renderDocsList();
-  } catch (e) { toast(`Could not save: ${e}`); }
+  let path;
+  try { path = await TAURI.dialog.save({ defaultPath: d.path || besideDoc(d, slugFile(d.title) + '.md'), filters: MD_FILTER }); }
+  catch (e) { toast(`Could not save: ${e}`); return false; }
+  if (!path) return false;
+  try { await writeToPath(d, path, contents); } catch (e) { saveFailed(path, e); return false; }
+  d.title = stripExt(baseName(path)); d.autoTitle = false; titleInput.value = d.title;
+  if (S.lib && d.lib) { const old = d.lib; d.lib = undefined; libApi.remove(old).catch(() => {}); } // it lives in its own file now
+  markDirty(d.id); persist(); renderTabs(); renderDocsList();
+  return true;
 }
-function dirName(p) { const i = p.lastIndexOf('/'); return i > 0 ? p.slice(0, i) : '/'; }
+// Save a copy…: the text goes to another file, and you keep working on this one (Word's Save a Copy).
+async function saveCopy() {
+  const d = cur(); if (!d) return;
+  const name = slugFile(d.path ? stripExt(baseName(d.path)) : d.title) + ' copy.md';
+  let path;
+  try { path = await TAURI.dialog.save({ defaultPath: besideDoc(d, name), filters: MD_FILTER }); }
+  catch (e) { toast(`Could not save: ${e}`); return; }
+  if (!path) return;
+  try { await TAURI.core.invoke('write_text_file', { path, contents: toDisk(d, cm.getValue()) }); rememberRecent(path); toast(`Saved a copy as ${baseName(path)}`); }
+  catch (e) { toast(`Could not save the copy: ${e}`); }
+}
+// The document's file has a new name or place (Rename, Move To).
+function pathMoved(d, to) {
+  const from = d.path;
+  d.path = to; d.title = stripExt(baseName(to)); d.autoTitle = false; d.updated = Date.now();
+  rememberRecent(to, from);
+  if (d.id === currentId) titleInput.value = d.title;
+  markDirty(d.id); persist(); renderTabs(); renderDocsList();
+}
+const BAD_NAME = /[\\/:*?"<>|\u0000-\u001f]+/g;
+// Rename: a document saved as a file has its file renamed in its folder; any other document just gets the new title.
+async function renameTo(d, name) {
+  name = String(name || '').trim();
+  if (!name) { if (d.id === currentId) titleInput.value = d.title; return false; }
+  if (!TAURI || !d.path) {
+    d.title = name.slice(0, 200); d.autoTitle = false; d.updated = Date.now();
+    if (d.id === currentId) titleInput.value = d.title;
+    markDirty(d.id); scheduleSave(); renderTabs(); renderDocsList();
+    if (S.lib && d.lib) scheduleRenameMove();
+    return true;
+  }
+  name = name.replace(BAD_NAME, '-').replace(/^\.+/, '').trim();
+  const ext = /\.(md|markdown|mdown|mkdn?|txt)$/i.test(name) ? '' : ((/\.[^.\\/]+$/.exec(baseName(d.path)) || ['.md'])[0]);
+  const to = joinPath(dirName(d.path), name + ext);
+  if (to === d.path) { if (d.id === currentId) titleInput.value = d.title; return true; }
+  try { await TAURI.core.invoke('rename_file', { from: d.path, to, overwrite: false }); }
+  catch (e) {
+    const exists = /exists/i.test(String(e));
+    if (d.id === currentId) titleInput.value = d.title;
+    openDialog({
+      title: exists ? `“${baseName(to)}” already exists` : `Couldn’t rename “${baseName(d.path)}”`,
+      body: exists ? '<p>There’s already a file with that name in this folder. Choose a different name.</p>' : `<p>${esc(String(e && e.message || e))}</p>`,
+      actions: [{ label: 'OK', primary: true }],
+    });
+    return false;
+  }
+  pathMoved(d, to);
+  toast(`Renamed to ${baseName(to)}`);
+  return true;
+}
+// File › Rename… in the desktop apps: a small dialog with the name, like Word's.
+function renameDialog() {
+  const d = cur(); if (!d) return;
+  const was = d.path ? stripExt(baseName(d.path)) : d.title;
+  const go = (dlg) => { const v = $('#renameName', dlg).value.trim(); if (!v) { $('#renameName', dlg).focus(); return false; } setTimeout(() => renameTo(d, v), 0); };
+  openDialog({
+    title: d.path ? `Rename “${baseName(d.path)}”` : 'Rename document',
+    body: `<div class="field"><label for="renameName">${d.path ? 'File name' : 'Name'}</label><input id="renameName" type="text" spellcheck="false" autocomplete="off"></div>`,
+    actions: [{ label: 'Cancel' }, { label: 'Rename', primary: true, run: go }],
+    onOpen: (dlg) => {
+      const i = $('#renameName', dlg); i.value = was;
+      i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (go(dlg) !== false) closeDialog(); } });
+      setTimeout(() => { i.focus(); i.select(); }, 30);
+    },
+  });
+}
+// Move to…: the file goes to another folder (or name) and stays open, as with File › Move To on the Mac.
+async function moveDoc() {
+  const d = cur(); if (!d || !d.path) return;
+  let to;
+  try { to = await TAURI.dialog.save({ title: `Move “${baseName(d.path)}” to`, defaultPath: d.path, filters: MD_FILTER }); }
+  catch (e) { toast(`Could not move: ${e}`); return; }
+  if (!to || to === d.path) return;
+  try { await TAURI.core.invoke('rename_file', { from: d.path, to, overwrite: true }); } // the Save panel already asked about replacing
+  catch (e) { toast(`Couldn’t move “${baseName(d.path)}”: ${e}`); return; }
+  pathMoved(d, to);
+  toast(`Moved to ${baseName(dirName(to)) || dirName(to)}`);
+}
+// Revert to saved…: back to the file as it is on disk now, after asking (Acrobat's File › Revert, macOS Revert To).
+function revertDialog() {
+  const d = cur(); if (!isUnsaved(d)) return;
+  openDialog({
+    title: `Revert to the saved “${baseName(d.path)}”?`,
+    body: '<p>Your changes since the last save will be lost. The current text is kept in Version history.</p>',
+    actions: [{ label: 'Cancel' }, { label: 'Revert', danger: true, run: () => { revertFromDisk(d); } }],
+  });
+}
+async function revertFromDisk(d) {
+  try { const f = fromDisk((await TAURI.core.invoke('read_text_file', { path: d.path })).content); d.diskContent = f.text; takeDiskFormat(d, f); } catch {}
+  revertToDisk(d);
+  if (d.id === currentId) render();
+  renderTabs(); setSaveState('saved');
+  toast(`Reverted to the saved ${baseName(d.path)}`);
+}
+// Paths on the Mac (/Users/me/Notes.md) and on Windows (C:\\Users\\me\\Notes.md).
+function dirName(p) { const i = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\')); return i > 0 ? p.slice(0, i) : p[0] === '/' ? '/' : p.slice(0, i + 1); }
+const pathSep = (p) => (/\\/.test(p) && !/\//.test(p) ? '\\' : '/');
+const joinPath = (dir, name) => (/[\\/]$/.test(dir) ? dir + name : dir + pathSep(dir) + name);
+const isAbsPath = (p) => /^([a-zA-Z]:)?[\\/]/.test(p);
 function resolvePath(base, rel) {
-  const parts = (rel.startsWith('/') ? rel : dirName(base) + '/' + rel).split('/');
+  const sep = pathSep(base || '/');
+  const full = isAbsPath(rel) ? rel : dirName(base) + sep + rel;
+  const drive = (/^[a-zA-Z]:/.exec(full) || [''])[0];
   const out = [];
-  for (const x of parts) { if (x === '..') out.pop(); else if (x && x !== '.') out.push(x); }
-  return '/' + out.join('/');
+  for (const x of full.slice(drive.length).split(/[\\/]/)) { if (x === '..') out.pop(); else if (x && x !== '.') out.push(x); }
+  return drive + sep + out.join(sep);
 }
 /* ================================================================
    Phone layout, in the style of Pages and Word for iPhone
@@ -3995,7 +4185,7 @@ if (TAURI) {
   C.saveMd.label = 'Export Markdown (.md)…';
   C.exportHtml.label = 'Export web page (.html)…';
   C.exportDocx.label = 'Export Word document (.docx)…';
-  setSaveState = ((orig) => (kind) => { orig(kind); if (kind === 'saved') saveStateEl.querySelector('span').textContent = cur() && cur().path ? `Autosaved · ⌘S saves ${baseName(cur().path)}` : 'Autosaved · ⌘S saves to a file'; })(setSaveState);
+  setSaveState = ((orig) => (kind) => { orig(kind); if (kind === 'saved') saveStateEl.querySelector('span').textContent = cur() && cur().path ? `Autosaved · ${fmtKey('Mod-s')} saves ${baseName(cur().path)}` : `Autosaved · ${fmtKey('Mod-s')} saves to a file`; })(setSaveState);
 }
 
 /* ================================================================

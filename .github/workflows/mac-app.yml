@@ -1,10 +1,10 @@
-name: Mac app
+name: Mac and Windows apps
 
 on:
   push:
     tags: ['v*']
     branches: [main]
-    # Build a new DMG when the version number (or this workflow) changes on main.
+    # Build a new DMG and Windows installer when the version number (or this workflow) changes on main.
     paths:
       - desktop/src-tauri/tauri.conf.json
       - desktop/src-tauri/Cargo.toml
@@ -112,3 +112,56 @@ jobs:
           V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
           cp "desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/Cowdrey.MD_${V}_universal.dmg" /tmp/Cowdrey.MD.dmg
           gh release upload "v$V" /tmp/Cowdrey.MD.dmg --clobber --repo "$GITHUB_REPOSITORY"
+
+  # The Windows app, on the same release as the DMG: an installer (.exe, NSIS) and a Windows Installer package (.msi),
+  # for 64-bit Windows 10 and 11. With TAURI_SIGNING_PRIVATE_KEY set, it also adds Windows to the release's
+  # latest.json, so installed copies update themselves from Help, Check for updates. It runs after the Mac job has
+  # made the release, so the two never race to create it.
+  windows:
+    name: Build the Windows installer
+    needs: dmg
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install build tools and libraries
+        working-directory: desktop
+        run: npm ci
+
+      - name: Bundle the web app for offline use
+        working-directory: desktop
+        run: node build.mjs
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: Cowdrey.MD v__VERSION__
+          releaseDraft: false
+          prerelease: false
+          args: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && '--bundles nsis,msi --config src-tauri/tauri.updater.conf.json' || '--bundles nsis,msi' }}
+
+      - name: Keep a fixed-name copy of the installer (Cowdrey.MD-Setup.exe) on the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          cp desktop/src-tauri/target/release/bundle/nsis/*_x64-setup.exe "$RUNNER_TEMP/Cowdrey.MD-Setup.exe"
+          gh release upload "v$V" "$RUNNER_TEMP/Cowdrey.MD-Setup.exe" --clobber --repo "$GITHUB_REPOSITORY"

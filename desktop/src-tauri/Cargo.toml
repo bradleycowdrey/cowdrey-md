@@ -1,6 +1,6 @@
 [package]
 name = "cowdrey-md"
-version = "2.1.1"
+version = "2.2.0"
 description = "Cowdrey.MD, a Markdown editor by Bradley Cowdrey"
 authors = ["Bradley Cowdrey"]
 license = "MIT"
@@ -40,6 +40,12 @@ objc2-app-kit = { version = "0.3", features = ["NSPrintInfo", "NSPrintOperation"
 objc2-core-foundation = { version = "0.3", features = ["CFCGTypes"] }
 objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSString", "NSURL"] }
 objc2-web-kit = { version = "0.3", features = ["WKWebView"] }
+
+# Windows: Save as PDF through WebView2 (src/pdf_win.rs), and one copy of the app, which takes files opened later.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+tauri-plugin-single-instance = "2"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = { version = "2", optional = true }

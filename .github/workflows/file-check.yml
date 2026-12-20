@@ -58,9 +58,10 @@ jobs:
       - name: Direct-download build
         working-directory: desktop/src-tauri
         run: cargo check --locked 2>&1 | tee check.log; test ${PIPESTATUS[0]} -eq 0 || { grep -E '^error' -A12 check.log | head -80 | sed 's/^/::error::/'; exit 1; }
+      # As in mac-app-store.yml: the App Store config selects its own capabilities (no updater).
       - name: Mac App Store build
         working-directory: desktop/src-tauri
-        run: cargo check --locked --no-default-features --features app-store 2>&1 | tee check.log; test ${PIPESTATUS[0]} -eq 0 || { grep -E '^error' -A12 check.log | head -80 | sed 's/^/::error::/'; exit 1; }
+        run: TAURI_CONFIG="$(cat tauri.appstore.conf.json)" cargo check --locked --no-default-features --features app-store 2>&1 | tee check.log; test ${PIPESTATUS[0]} -eq 0 || { grep -E '^error' -A12 check.log | head -80 | sed 's/^/::error::/'; exit 1; }
 
   windows:
     name: Windows installer builds

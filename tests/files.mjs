@@ -50,6 +50,7 @@ function nativeMock({ platform, files, open }) {
           if (!(a.from in window.__fs)) throw `${a.from} is not there any more`;
           if (a.to in window.__fs && a.to.toLowerCase() !== a.from.toLowerCase() && !a.overwrite) throw 'exists';
           window.__fs[a.to] = window.__fs[a.from]; if (a.to !== a.from) delete window.__fs[a.from]; return null;
+        case 'file_exists': return a.path in window.__fs;
         case 'save_pdf': window.__fs[a.path] = '%PDF'; return null;
         case 'set_document': window.__doc = a; return null;
         case 'set_menu': window.__menu = a.menus; return null;
@@ -406,6 +407,67 @@ await test('20. Save As to a different name removes nothing and opening the old 
   await p.evaluate(() => { window.__pending.push('/Users/me/Documents/Report.md'); window.__handlers['open-files'](); }); await settle(p, 500);
   const t = await tabs(p);
   ok(t.includes('Report') && t.includes('Report final'), 'both files open: ' + t);
+  eq(p.errors, [], 'page errors'); await p.ctx.close();
+});
+
+await test('21. Save As onto a file that is already there asks before replacing it; Cancel leaves both files alone', async () => {
+  const p = await desktop({ files: MAC_FILES, open: ['/Users/me/Documents/Report.md'] });
+  await type(p, '\nChanged.');
+  await p.evaluate(() => window.__saveAnswers.push('/Users/me/Documents/Notes.md'));
+  await p.keyboard.press(p.mod + '+Shift+s'); await settle(p, 400);
+  const t = await dialogText(p);
+  ok(t.includes('Replace “Notes.md”?') && t.includes('already exists in “Documents”') && t.includes('overwrite'), 'warns: ' + t);
+  await clickDialog(p, 'Cancel');
+  eq((await disk(p))['/Users/me/Documents/Notes.md'], '# Notes\n', 'Notes.md untouched');
+  ok((await tabs(p)).includes('Report*'), 'still Report, still unsaved');
+  await p.evaluate(() => window.__saveAnswers.push('/Users/me/Documents/Notes.md'));
+  await p.keyboard.press(p.mod + '+Shift+s'); await settle(p, 400);
+  await p.keyboard.press('Escape'); await settle(p, 300);
+  eq((await disk(p))['/Users/me/Documents/Notes.md'], '# Notes\n', 'Escape cancels too');
+  eq(p.errors, [], 'page errors'); await p.ctx.close();
+});
+
+await test('22. Choosing Replace saves over the existing file', async () => {
+  const p = await desktop({ files: MAC_FILES, open: ['/Users/me/Documents/Report.md'] });
+  await p.evaluate(() => window.__saveAnswers.push('/Users/me/Documents/Notes.md'));
+  await run(p, 'saveAs'); await settle(p, 300);
+  await clickDialog(p, 'Replace'); await settle(p, 300);
+  eq((await disk(p))['/Users/me/Documents/Notes.md'], '# Report\n\nQuarterly numbers.', 'replaced');
+  ok((await tabs(p)).includes('Notes'), 'document is now Notes.md');
+  eq(p.errors, [], 'page errors'); await p.ctx.close();
+});
+
+await test('23. Save a copy, exports, Save as PDF and Move to all ask before replacing a file', async () => {
+  const files = { ...MAC_FILES, '/Users/me/Out/Report copy.md': 'old copy', '/Users/me/Out/Report.html': 'old html', '/Users/me/Out/Report.docx': 'old docx', '/Users/me/Out/Report.pdf': 'old pdf', '/Users/me/Out/Report.md': 'old md' };
+  const p = await desktop({ files, open: ['/Users/me/Documents/Report.md'] });
+  for (const [id, out] of [['saveCopy', 'Report copy.md'], ['exportHtml', 'Report.html'], ['exportDocx', 'Report.docx'], ['exportPdf', 'Report.pdf'], ['saveMd', 'Report.md']]) {
+    await p.evaluate((o) => window.__saveAnswers.push(o), '/Users/me/Out/' + out);
+    await run(p, id); await settle(p, 300);
+    ok((await dialogText(p)).includes(`Replace “${out}”?`), id + ' asks');
+    await clickDialog(p, 'Cancel');
+    ok(/^old/.test((await disk(p))['/Users/me/Out/' + out]), id + ' left the file alone');
+  }
+  await p.evaluate(() => window.__saveAnswers.push('/Users/me/Out/Report.md'));
+  await run(p, 'moveDoc'); await settle(p, 300);
+  ok((await dialogText(p)).includes('Replace “Report.md”?'), 'Move to asks');
+  await clickDialog(p, 'Cancel');
+  ok('/Users/me/Documents/Report.md' in (await disk(p)) && (await disk(p))['/Users/me/Out/Report.md'] === 'old md', 'nothing moved');
+  await p.evaluate(() => window.__saveAnswers.push('/Users/me/Out/Report.html'));
+  await run(p, 'exportHtml'); await settle(p, 300);
+  await clickDialog(p, 'Replace'); await settle(p, 300);
+  ok((await disk(p))['/Users/me/Out/Report.html'].includes('<!doctype html>'), 'Replace writes the export');
+  eq(p.errors, [], 'page errors'); await p.ctx.close();
+});
+
+await test('24. A name typed without .md gets it, and is checked for a file already there', async () => {
+  const p = await desktop({ files: MAC_FILES, open: ['/Users/me/Documents/Report.md'] });
+  await p.evaluate(() => window.__saveAnswers.push('/Users/me/Documents/Notes'));
+  await run(p, 'saveAs'); await settle(p, 300);
+  ok((await dialogText(p)).includes('Replace “Notes.md”?'), 'asks about Notes.md');
+  await clickDialog(p, 'Cancel');
+  await p.evaluate(() => window.__saveAnswers.push('/Users/me/Documents/Summary'));
+  await run(p, 'saveAs'); await settle(p, 400);
+  ok('/Users/me/Documents/Summary.md' in (await disk(p)) && !('/Users/me/Documents/Summary' in (await disk(p))), 'saved as Summary.md');
   eq(p.errors, [], 'page errors'); await p.ctx.close();
 });
 

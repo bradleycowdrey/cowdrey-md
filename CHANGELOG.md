@@ -4,6 +4,11 @@ iPhone and iPad builds go to TestFlight (beta) and the [App Store](https://apps.
 
 Versions follow [Semantic Versioning](https://semver.org) from 2.0.0: **major** (3.0.0) for a big change in how the app works or stores documents, **minor** (2.1.0) for new features, **patch** (2.0.1) for fixes and polish. Every platform shares one version number.
 
+## 2.2.1
+
+- **A warning before saving over a file.** In the Mac and Windows apps, Save As…, Save a copy…, every export, Save as PDF… and Move to… ask “Replace “Notes.md”?” when a file with that name is already in the folder. Cancel (or Esc) leaves both files as they were. Saving a document to its own file with Save doesn't ask, as in Word.
+- **The file type is added if you leave it off.** A name typed without `.md` (or `.pdf`, `.docx`, `.html`) is saved with it, and checked for a file already there.
+
 ## 2.2.0
 
 Files work the way they do in Word and Acrobat, on the Mac and in the new Windows app.

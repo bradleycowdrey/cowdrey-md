@@ -111,6 +111,12 @@ fn write_binary_file(path: String, base64: String) -> Result<(), String> {
     save_bytes(Path::new(&path), &bytes).map_err(|e| e.to_string())
 }
 
+/// Whether a file is already at `path`, so the page can ask before saving over it.
+#[tauri::command]
+fn file_exists(path: String) -> bool {
+    Path::new(&path).exists()
+}
+
 /// True when both paths name the same file (on a Mac, "notes.md" and "Notes.md" usually do).
 fn same_file(a: &Path, b: &Path) -> bool {
     #[cfg(unix)]
@@ -555,7 +561,7 @@ pub fn run() {
     });
     #[cfg(desktop)]
     let builder = builder
-        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, write_text_file, write_binary_file, rename_file, set_document, list_folder, write_in_folder, remove_file, print_page, save_pdf, write_share_file, quit_app, allow_exit, set_menu, hold_quit])
+        .invoke_handler(tauri::generate_handler![take_opened_files, read_text_file, write_text_file, write_binary_file, rename_file, file_exists, set_document, list_folder, write_in_folder, remove_file, print_page, save_pdf, write_share_file, quit_app, allow_exit, set_menu, hold_quit])
         .on_menu_event(|app, event| {
             if event.id().0 == "app:quit" || event.id().0 == "app:closeWindow" {
                 flush_then_quit(app);

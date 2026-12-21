@@ -3505,12 +3505,45 @@ document.addEventListener('drop', (e) => {
 const slugFile = (t) => (t || 'document').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 80) || 'document';
 const toBase64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
 const FILTER_NAMES = { md: 'Markdown', docx: 'Word document', html: 'Web page', pdf: 'PDF' };
+// A dialog that resolves with the label of the button chosen, or null when it is closed another way (Esc, ×).
+function askDialog({ title, body, actions }) {
+  return new Promise((resolve) => {
+    let answered = false;
+    const done = (v) => { if (!answered) { answered = true; resolve(v); } };
+    openDialog({ title, body, actions: actions.map((a) => ({ ...a, run: () => done(a.label) })) });
+    const onClose = () => { if (dialog.open) return; dialog.removeEventListener('close', onClose); setTimeout(() => done(null), 0); };
+    dialog.addEventListener('close', onClose);
+  });
+}
+// Saving over a file that is already there asks first, whichever command writes it (Save As, Save a copy, an
+// export, Save as PDF, Move to). Resolves true when it's fine to write `path`.
+async function confirmReplace(path) {
+  let exists = false;
+  try { exists = !!(await TAURI.core.invoke('file_exists', { path })); } catch {}
+  if (!exists) return true;
+  const folder = baseName(dirName(path)) || dirName(path);
+  const answer = await askDialog({
+    title: `Replace “${baseName(path)}”?`,
+    body: `<p>A file named “${esc(baseName(path))}” already exists in “${esc(folder)}”. Replacing it will overwrite its contents, and this can’t be undone.</p>`,
+    actions: [{ label: 'Cancel' }, { label: 'Replace', danger: true }],
+  });
+  return answer === 'Replace';
+}
+// The desktop Save panel: where to write a file, with its extension added if it was left off, and a warning
+// before it replaces a file that is already there. Resolves the path, or null if cancelled.
+async function pickSavePath(options, ext) {
+  let path = await TAURI.dialog.save(options);
+  if (!path) return null;
+  if (typeof path !== 'string') path = path.path || String(path);
+  if (ext && !/\.[^.\\/]+$/.test(baseName(path))) path += '.' + ext;
+  return (await confirmReplace(path)) ? path : null;
+}
 async function saveFile(name, data, mime) {
   const binary = data instanceof Uint8Array;
   if (TAURI) {
     const ext = name.split('.').pop();
     try {
-      const path = await TAURI.dialog.save({ defaultPath: besideDoc(cur(), name), filters: [{ name: FILTER_NAMES[ext] || ext.toUpperCase(), extensions: [ext] }] });
+      const path = await pickSavePath({ defaultPath: besideDoc(cur(), name), filters: [{ name: FILTER_NAMES[ext] || ext.toUpperCase(), extensions: [ext] }] }, ext);
       if (!path) return null;
       if (binary) await TAURI.core.invoke('write_binary_file', { path, base64: toBase64(data) });
       // An export is not a document the app reopens, so it keeps no bookmark (Mac App Store build).
@@ -3636,7 +3669,7 @@ async function savePdf(path) {
   const name = slugFile(d.title) + '.pdf';
   if (TAURI) {
     if (!path) {
-      try { path = await TAURI.dialog.save({ defaultPath: besideDoc(d, name), filters: [{ name: 'PDF', extensions: ['pdf'] }] }); }
+      try { path = await pickSavePath({ defaultPath: besideDoc(d, name), filters: [{ name: 'PDF', extensions: ['pdf'] }] }, 'pdf'); }
       catch (e) { toast(`Could not save: ${e}`); return null; }
       if (!path) return null;
     }
@@ -5052,7 +5085,7 @@ async function saveToDisk(saveAs) {
     try { await writeToPath(d, d.path, contents); return true; } catch (e) { saveFailed(d.path, e); return false; }
   }
   let path;
-  try { path = await TAURI.dialog.save({ defaultPath: d.path || besideDoc(d, slugFile(d.title) + '.md'), filters: MD_FILTER }); }
+  try { path = await pickSavePath({ defaultPath: d.path || besideDoc(d, slugFile(d.title) + '.md'), filters: MD_FILTER }, 'md'); }
   catch (e) { toast(`Could not save: ${e}`); return false; }
   if (!path) return false;
   try { await writeToPath(d, path, contents); } catch (e) { saveFailed(path, e); return false; }
@@ -5066,7 +5099,7 @@ async function saveCopy() {
   const d = cur(); if (!d) return;
   const name = slugFile(d.path ? stripExt(baseName(d.path)) : d.title) + ' copy.md';
   let path;
-  try { path = await TAURI.dialog.save({ defaultPath: besideDoc(d, name), filters: MD_FILTER }); }
+  try { path = await pickSavePath({ defaultPath: besideDoc(d, name), filters: MD_FILTER }, 'md'); }
   catch (e) { toast(`Could not save: ${e}`); return; }
   if (!path) return;
   try { await TAURI.core.invoke('write_text_file', { path, contents: toDisk(d, cm.getValue()) }); rememberRecent(path); toast(`Saved a copy as ${baseName(path)}`); }
@@ -5131,10 +5164,14 @@ function renameDialog() {
 async function moveDoc() {
   const d = cur(); if (!d || !d.path) return;
   let to;
-  try { to = await TAURI.dialog.save({ title: `Move “${baseName(d.path)}” to`, defaultPath: d.path, filters: MD_FILTER }); }
-  catch (e) { toast(`Could not move: ${e}`); return; }
-  if (!to || to === d.path) return;
-  try { await TAURI.core.invoke('rename_file', { from: d.path, to, overwrite: true }); } // the Save panel already asked about replacing
+  try {
+    to = await TAURI.dialog.save({ title: `Move “${baseName(d.path)}” to`, defaultPath: d.path, filters: MD_FILTER });
+    if (to && typeof to !== 'string') to = to.path || String(to);
+    if (to && !/\.[^.\\/]+$/.test(baseName(to))) to += (/\.[^.\\/]+$/.exec(baseName(d.path)) || ['.md'])[0];
+    if (!to || to === d.path) return;
+    if (!(await confirmReplace(to))) return;
+  } catch (e) { toast(`Could not move: ${e}`); return; }
+  try { await TAURI.core.invoke('rename_file', { from: d.path, to, overwrite: true }); } // replacing was confirmed above
   catch (e) { toast(`Couldn’t move “${baseName(d.path)}”: ${e}`); return; }
   pathMoved(d, to);
   toast(`Moved to ${baseName(dirName(to)) || dirName(to)}`);

@@ -1,0 +1,300 @@
+12-22 02:01:20.784  4177  4177 W linker64: type=1400 audit(0.0:56): avc:  denied  { search } for  name="tests" dev="dm-46" ino=65540 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=com.bradcowdrey.cowdreymd
+12-22 02:01:20.784  4177  4177 W linker64: type=1400 audit(0.0:57): avc:  denied  { search } for  name="tests" dev="dm-46" ino=65540 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=com.bradcowdrey.cowdreymd
+12-22 02:01:20.979   560  1044 I ActivityManager: Process com.bradcowdrey.cowdreymd (pid 2290) has died: cch CRE 
+12-22 02:01:20.784  4177  4177 W linker64: type=1400 audit(0.0:58): avc:  denied  { search } for  name="tests" dev="dm-46" ino=65540 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:shell_test_data_file:s0 tclass=dir permissive=0 app=com.bradcowdrey.cowdreymd
+12-22 02:01:21.028   560  1734 I ActivityManager: Killing 2442:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a209i0 (adj 0): isolated not needed
+12-22 02:01:22.299  3584  4125 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@c1870ed
+12-22 02:01:23.393  1484  1492 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk' with 1 weak references
+12-22 02:01:34.394  1312  4148 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@ef0b657
+12-22 02:01:35.865   560   577 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk' with 1 weak references
+12-22 02:01:35.926  4277  4277 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 02:01:35.956  4277  4277 I AndroidRuntime: Using default boot image
+12-22 02:01:35.956  4277  4277 I AndroidRuntime: Leaving lock profiling enabled
+12-22 02:01:36.378  4277  4277 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 02:01:36.556  4277  4277 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-22 02:01:36.561  4277  4277 W Monkey  : args: [-p, com.bradcowdrey.cowdreymd, -c, android.intent.category.LAUNCHER, 1]
+12-22 02:01:36.564  4277  4277 W Monkey  :  arg: "com.bradcowdrey.cowdreymd"
+12-22 02:01:36.564  4277  4277 W Monkey  : data="com.bradcowdrey.cowdreymd"
+12-22 02:01:36.747   917   981 V WindowManagerShell: Transition requested (#37): android.os.BinderProxy@b3b4c21 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreymd/.MainActivity } baseActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} topActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} numActivities=1 lastActiveTime=125484 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@bf7a846} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{9dc2a07 com.bradcowdrey.cowdreymd.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 37 }
+12-22 02:01:36.754   560  1044 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreymd/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-22 02:01:36.787  1220  1220 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreymd/.MainActivity }
+12-22 02:01:36.803  4277  4277 I AndroidRuntime: VM exiting with result code 0.
+12-22 02:01:36.847   560   596 I ActivityManager: Start proc 4290:com.bradcowdrey.cowdreymd/u0a209 for next-top-activity {com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity}
+12-22 02:01:36.886  4290  4290 I wdrey.cowdreymd: Using CollectorTypeCMC GC.
+12-22 02:01:36.887  4290  4290 W wdrey.cowdreymd: Unexpected CPU variant for x86: x86_64.
+12-22 02:01:36.887  4290  4290 W wdrey.cowdreymd: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-22 02:01:36.910  4290  4290 E wdrey.cowdreymd: Not starting debugger since process cannot load the jdwp agent.
+12-22 02:01:36.974   560  1831 D CoreBackPreview: Window{60f6b6f u0 Splash Screen com.bradcowdrey.cowdreymd}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3835967, mPriority=0, mIsAnimationCallback=false}
+12-22 02:01:37.288  4290  4290 W ziparchive: Unable to open '/data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.dm': No such file or directory
+12-22 02:01:37.316  4290  4290 W ziparchive: Unable to open '/data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.dm': No such file or directory
+12-22 02:01:37.385   560   583 V WindowManager: Sent Transition (#37) createdAt=12-22 02:01:36.724 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreymd/.MainActivity } baseActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} topActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} numActivities=1 lastActiveTime=125484 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{9cb5ff1 Task{dbf38e4 #9 type=standard A=10209:com.bradcowdrey.cowdreymd}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{83977d6 com.bradcowdrey.cowdreymd.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 37 }
+12-22 02:01:37.391   560   583 V WindowManager:         {WCT{RemoteToken{9cb5ff1 Task{dbf38e4 #9 type=standard A=10209:com.bradcowdrey.cowdreymd}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xbe2dc80 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-22 02:01:37.989  4290  4290 D nativeloader: Configuring clns-7 for other apk /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/lib/x86_64:/data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.bradcowdrey.cowdreymd
+12-22 02:01:38.508  4290  4290 D nativeloader: Load /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk!/lib/x86_64/libcowdrey_md_lib.so using ns clns-7 from class loader (caller=/data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk): ok
+12-22 02:01:38.686   560  1044 D CoreBackPreview: Window{69f4112 u0 com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3d5095b, mPriority=0, mIsAnimationCallback=false}
+12-22 02:01:38.982   560   583 W ziparchive: Unable to open '/data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.dm': No such file or directory
+12-22 02:01:39.038  4290  4290 W wdrey.cowdreymd: Entry not found
+12-22 02:01:39.043   560   583 I ActivityTaskManager: Displayed com.bradcowdrey.cowdreymd/.MainActivity for user 0: +2s275ms
+12-22 02:01:39.072   560  1843 W InputManager-JNI: Input channel object '60f6b6f Splash Screen com.bradcowdrey.cowdreymd (client)' was disposed without first being removed with the input manager!
+12-22 02:01:39.189  4290  4290 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~5PqtNmOEA0p4LE_fQtLrKg==/com.google.android.webview-JcqZrQy68R27u4jwt1SJ-A==/WebViewGoogle.apk): ok
+12-22 02:01:39.272  4290  4322 E chromium: [1222/020139.237367:ERROR:variations_seed_loader.cc(37)] Seed missing signature.
+12-22 02:01:39.272  4290  4311 I RustStdoutStderr: [1222/020139.237367:ERROR:variations_seed_loader.cc(37)] Seed missing signature.
+12-22 02:01:39.272  4290  4322 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.bradcowdrey.cowdreymd/app_webview/variations_seed_new"
+12-22 02:01:39.272  4290  4322 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-22 02:01:39.272  4290  4322 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.bradcowdrey.cowdreymd/app_webview/variations_seed"
+12-22 02:01:39.272  4290  4311 I RustStdoutStderr: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-22 02:01:39.493  4290  4343 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-22 02:01:39.496  4290  4311 I RustStdoutStderr: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-22 02:01:39.500   560   596 I ActivityManager: Start proc 4325:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.bradcowdrey.cowdreymd/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 02:01:39.697  4325  4325 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-22 02:01:39.922   560   694 I ImeTracker: com.bradcowdrey.cowdreymd:58b00484: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-22 02:01:39.929   560   694 I ImeTracker: com.bradcowdrey.cowdreymd:58b00484: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-22 02:01:39.973  1443  1443 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bradcowdrey.cowdreymd, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-22 02:01:39.999   560  1678 W PackageConfigPersister: App-specific configuration not found for packageName: com.bradcowdrey.cowdreymd and userId: 0
+12-22 02:01:40.143  4325  4358 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-22 02:01:40.143  4325  4358 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-22 02:01:40.571  4325  4358 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-22 02:01:41.000  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.002  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.002  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.003  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.004  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.248  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:41.248  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:41.248  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 02:01:41.372  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name a_vertex
+12-22 02:01:41.468  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:41.474  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:41.605  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.605  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.606  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.607  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.607  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.617  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:41.617  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:41.642  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.643  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.643  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.643  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.644  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:41.843  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:41.843  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:42.061  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:42.061  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:42.145  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:42.145  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:42.274  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:42.276  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:42.396  1484  1492 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk' with 1 weak references
+12-22 02:01:42.455  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:42.455  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:42.460  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.468  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.468  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.468  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.481  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.501  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.501  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.501  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.502  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.512  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.516  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.516  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.516  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:42.684  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:42.684  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:42.684  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 02:01:42.740  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:42.740  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:42.815  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:42.815  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:42.815  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 02:01:42.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:42.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:42.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+12-22 02:01:43.052  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:43.052  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:43.181  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:43.181  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:43.181  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 02:01:43.277  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:43.277  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:43.383  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:43.383  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:43.871  4290  4397 D ProfileInstaller: Skipping profile installation for com.bradcowdrey.cowdreymd
+12-22 02:01:44.160  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:44.160  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:44.160  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 02:01:44.240  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:44.243  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:44.358  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name resolveLevel_and_idx
+12-22 02:01:44.358  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name p01
+12-22 02:01:44.358  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name p23
+12-22 02:01:44.358  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name fanPointAttrib
+12-22 02:01:44.577  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:44.578  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:44.703  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:44.703  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:44.703  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-22 02:01:44.802  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name fillBounds
+12-22 02:01:44.802  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:44.802  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name locations
+12-22 02:01:44.912  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:44.912  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:44.912  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12-22 02:01:45.052  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:45.052  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:45.052  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-22 02:01:45.198  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:45.199  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:45.750  4403  4403 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 02:01:45.776  4403  4403 I AndroidRuntime: Using default boot image
+12-22 02:01:45.776  4403  4403 I AndroidRuntime: Leaving lock profiling enabled
+12-22 02:01:46.208  4403  4403 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 02:01:46.401  4403  4403 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 02:01:47.053  1095  1111 W ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk' with 1 weak references
+12-22 02:01:47.515  4290  4297 W wdrey.cowdreymd: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~5PqtNmOEA0p4LE_fQtLrKg==/com.google.android.webview-JcqZrQy68R27u4jwt1SJ-A==/WebViewGoogle.apk' with 2 weak references
+12-22 02:01:47.531  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:47.533  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:47.566  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:47.566  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:47.570  4403  4403 D AndroidRuntime: Shutting down VM
+12-22 02:01:47.572  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:47.572  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:47.572  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:48.743  4456  4456 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 02:01:48.750  4456  4456 I AndroidRuntime: Using default boot image
+12-22 02:01:48.755  4456  4456 I AndroidRuntime: Leaving lock profiling enabled
+12-22 02:01:48.971  4456  4456 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 02:01:49.004  1484  1492 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk' with 1 weak references
+12-22 02:01:49.077  4456  4456 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 02:01:50.487  4456  4456 D AndroidRuntime: Shutting down VM
+12-22 02:01:51.586  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:51.592  1443  1443 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bradcowdrey.cowdreymd, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-22 02:01:51.596   560  1005 W PackageConfigPersister: App-specific configuration not found for packageName: com.bradcowdrey.cowdreymd and userId: 0
+12-22 02:01:51.820  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name radii_selector
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name radii_x
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 4 name radii_y
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 5 name skew
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12-22 02:01:51.935  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 7 name color
+12-22 02:01:52.133  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:52.133  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:52.134  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name radii_selector
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name radii_x
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 4 name radii_y
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 5 name skew
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12-22 02:01:52.221  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 7 name color
+12-22 02:01:52.410  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name radii_selector
+12-22 02:01:52.410  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12-22 02:01:52.410  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12-22 02:01:52.410  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 3 name radii_x
+12-22 02:01:52.410  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 4 name radii_y
+12-22 02:01:52.410  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 5 name skew
+12-22 02:01:52.411  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12-22 02:01:52.411  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 7 name color
+12-22 02:01:52.634  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:52.634  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:52.759  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name inPosition
+12-22 02:01:52.759  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name inColor
+12-22 02:01:52.759  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name inQuadEdge
+12-22 02:01:53.151  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:53.151  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:53.151  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-22 02:01:53.272  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:53.272  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:53.369  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name a_vertex
+12-22 02:01:53.460  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:53.460  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:53.722  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:53.722  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:53.929  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:53.929  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name localCoord
+12-22 02:01:54.224  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 0 name position
+12-22 02:01:54.224  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 1 name color
+12-22 02:01:54.224  4290  4311 I RustStdoutStderr: s_glBindAttribLocation: bind attrib 2 name localCoord
+12-22 02:01:54.822  4544  4544 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 02:01:54.833  4544  4544 I AndroidRuntime: Using default boot image
+12-22 02:01:54.836  4544  4544 I AndroidRuntime: Leaving lock profiling enabled
+12-22 02:01:55.088  4544  4544 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 02:01:55.199  4544  4544 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 02:01:56.272  4544  4544 D AndroidRuntime: Shutting down VM
+12-22 02:01:57.289  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.385  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.756  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.796  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.843  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.843  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.843  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.844  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.844  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.949  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.950  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.958  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.958  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.958  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.958  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.959  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.973  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.979  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.979  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.979  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.979  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.980  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.994  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.994  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.994  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:57.994  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.002  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.002  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.002  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.023  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.024  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.024  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.024  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.025  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.417  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.419  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.419  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.419  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.428  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.432   917   981 V WindowManagerShell: Transition requested (#41): android.os.BinderProxy@b3b8202 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreymd/.MainActivity } baseActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} topActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.picker.PickActivity} origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} numActivities=2 lastActiveTime=147138 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@97f2713} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{4bd9d50 com.android.documentsui.picker.PickActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 41 }
+12-22 02:01:58.472  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.474  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.475  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.477  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.480  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.517  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.517  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:58.530  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:01:59.092   917   926 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk' with 2 weak references
+12-22 02:02:00.670   917   981 V WindowManagerShell: onTransitionReady (#41) android.os.BinderProxy@b3b8202: {id=41 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{266f56d u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity)/@0x836ba34 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ffffffff component=com.google.android.documentsui/com.android.documentsui.picker.PickActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x441505d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}]}
+12-22 02:02:00.674   917   981 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=41 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{266f56d u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity)/@0x836ba34 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ffffffff component=com.google.android.documentsui/com.android.documentsui.picker.PickActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x441505d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}]}
+12-22 02:02:00.675   917   981 V WindowManagerShell: start default transition animation, info = {id=41 t=OPEN f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{266f56d u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity)/@0x836ba34 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) d=-1->0 r=-1->0:-1 bc=ffffffff component=com.google.android.documentsui/com.android.documentsui.picker.PickActivity},{null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x441505d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}]}
+12-22 02:02:00.813   560   583 V WindowManager: Sent Transition (#41) createdAt=12-22 02:01:58.368 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.bradcowdrey.cowdreymd/.MainActivity } baseActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} topActivity=ComponentInfo{com.google.android.documentsui/com.android.documentsui.picker.PickActivity} origActivity=null realActivity=ComponentInfo{com.bradcowdrey.cowdreymd/com.bradcowdrey.cowdreymd.MainActivity} numActivities=2 lastActiveTime=147138 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{9cb5ff1 Task{dbf38e4 #9 type=standard A=10209:com.bradcowdrey.cowdreymd}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{dff0a6d com.android.documentsui.picker.PickActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 41 }
+12-22 02:02:00.813   560   583 V WindowManager:         {null m=TO_BACK f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x299dc31 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}
+12-22 02:02:05.170  4761  4761 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 02:02:05.183  4761  4761 I AndroidRuntime: Using default boot image
+12-22 02:02:05.183  4761  4761 I AndroidRuntime: Leaving lock profiling enabled
+12-22 02:02:05.547  4761  4761 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-22 02:02:05.765  4761  4761 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 02:02:06.425   560   675 D ActivityManager: freezing 4070 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-22 02:02:06.912  4761  4761 D AndroidRuntime: Shutting down VM
+12-22 02:02:07.326  1312  1319 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Um55ZGDM89FBeQCFpu4kCA==/com.bradcowdrey.cowdreymd-5WmX3MFwscgsbF8H6oCsvw==/base.apk' with 1 weak references
+12-22 02:02:08.787   560   583 V WindowManager:         {null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x299dc31 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}
+12-22 02:02:08.789   917   981 V WindowManagerShell: onTransitionReady (#45) android.os.BinderProxy@dcbcddc: {id=45 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{266f56d u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity)/@0xca7dee5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.google.android.documentsui/com.android.documentsui.picker.PickActivity},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x381ddba sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}]}
+12-22 02:02:08.790   917   981 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=45 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{266f56d u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity)/@0xca7dee5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.google.android.documentsui/com.android.documentsui.picker.PickActivity},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x381ddba sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}]}
+12-22 02:02:08.790   917   981 V WindowManagerShell: start default transition animation, info = {id=45 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{null m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{266f56d u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity)/@0xca7dee5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.google.android.documentsui/com.android.documentsui.picker.PickActivity},{null m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{6e66477 u0 com.bradcowdrey.cowdreymd/.MainActivity)/@0x381ddba sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 bc=ffffffff component=com.bradcowdrey.cowdreymd/.MainActivity}]}
+12-22 02:02:09.078  1556  1568 D MediaProvider: Identical paths /storage/emulated/0/Download/Welcome to Cowdrey.MD.pdf; not moving
+12-22 02:02:09.088  4325  4358 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-22 02:02:09.166   560   694 I ImeTracker: com.bradcowdrey.cowdreymd:cdfd45ec: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-22 02:02:09.166   560   694 I ImeTracker: com.bradcowdrey.cowdreymd:cdfd45ec: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-22 02:02:09.235  1443  1443 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.bradcowdrey.cowdreymd, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-22 02:02:09.265   560   656 W PackageConfigPersister: App-specific configuration not found for packageName: com.bradcowdrey.cowdreymd and userId: 0

@@ -4,6 +4,14 @@ iPhone and iPad builds go to TestFlight (beta) and the [App Store](https://apps.
 
 Versions follow [Semantic Versioning](https://semver.org) from 2.0.0: **major** (3.0.0) for a big change in how the app works or stores documents, **minor** (2.1.0) for new features, **patch** (2.0.1) for fixes and polish. Every platform shares one version number.
 
+## 2.2.2
+
+Ready for the App Store, on the Mac and on iPhone and iPad.
+
+- **Move to… never leaves two copies.** If macOS doesn't let the app remove the original (in the sandboxed Mac App Store version, outside folders you've given it), the copy is taken back out and the file stays where it was.
+- **Clearer messages when macOS doesn't allow a rename or move:** they say why and point to Save As….
+- **App Store:** 2.2.2 replaces 2.1.1 in App Review for iPhone, iPad and Mac.
+
 ## 2.2.1
 
 - **A warning before saving over a file.** In the Mac and Windows apps, Save As…, Save a copy…, every export, Save as PDF… and Move to… ask “Replace “Notes.md”?” when a file with that name is already in the folder. Cancel (or Esc) leaves both files as they were. Saving a document to its own file with Save doesn't ask, as in Word.

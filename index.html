@@ -5144,7 +5144,9 @@ async function renameTo(d, name) {
     if (d.id === currentId) titleInput.value = d.title;
     openDialog({
       title: exists ? `“${baseName(to)}” already exists` : `Couldn’t rename “${baseName(d.path)}”`,
-      body: exists ? '<p>There’s already a file with that name in this folder. Choose a different name.</p>' : `<p>${esc(String(e && e.message || e))}</p>`,
+      body: exists ? '<p>There’s already a file with that name in this folder. Choose a different name.</p>'
+        : /denied|not permitted|os error (1|5|13)\b/i.test(String(e)) ? `<p>${APP_STORE ? 'macOS only lets Cowdrey.MD rename files in folders you’ve given it, such as your sync folder.' : 'Cowdrey.MD isn’t allowed to rename files in this folder.'} To keep it under a new name, use File › Save As….</p>`
+        : `<p>${esc(String(e && e.message || e))}</p>`,
       actions: [{ label: 'OK', primary: true }],
     });
     return false;
@@ -5181,7 +5183,7 @@ async function moveDoc() {
     if (!(await confirmReplace(to))) return;
   } catch (e) { toast(`Could not move: ${e}`); return; }
   try { await TAURI.core.invoke('rename_file', { from: d.path, to, overwrite: true }); } // replacing was confirmed above
-  catch (e) { toast(`Couldn’t move “${baseName(d.path)}”: ${e}`); return; }
+  catch (e) { toast(/denied|not permitted|os error (1|5|13)\b/i.test(String(e)) ? `Cowdrey.MD isn’t allowed to move “${baseName(d.path)}” from its folder. Use Save As… to save it somewhere else.` : `Couldn’t move “${baseName(d.path)}”: ${e}`); return; }
   pathMoved(d, to);
   toast(`Moved to ${baseName(dirName(to)) || dirName(to)}`);
 }

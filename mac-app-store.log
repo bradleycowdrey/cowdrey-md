@@ -1,0 +1,131 @@
+App record: 6826704085
+Revoked the previous run's certificate 2H5F9WST7N
+Revoked the previous run's certificate YDNW7J2WUJ
+Deleted the earlier profile "Cowdrey.MD Mac App Store CI 17"
+Bundle ID com.bradcowdrey.cowdreymd: id 2H68KGWY7A, platform UNIVERSAL
+Created DISTRIBUTION certificate "Apple Distribution: Bradley Cowdrey (2XV97FZ86G)" (id 9MYVKR52NB, expires 2027-12-22T01:42:00.000+00:00)
+Created MAC_INSTALLER_DISTRIBUTION certificate "3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)" (id PC8Y5FKDNB, expires 2027-12-22T01:42:01.000+00:00)
+Created the provisioning profile "Cowdrey.MD Mac App Store CI 18" (ACTIVE, expires 2027-12-22T01:42:00.000+00:00)
+::add-mask::***
+macOS versions on the app record: 2.2.1 (PREPARE_FOR_SUBMISSION), 2.1.1 (READY_FOR_SALE), 2.1.0 (READY_FOR_SALE), 2.0.2 (READY_FOR_SALE)
+  1) 2B65EBCCE0D586A24CFB52E334E370B046456FE3 "Apple Distribution: Bradley Cowdrey (2XV97FZ86G)"
+  2) 77EB36BABB62318F13B79A67A5ECE5A6897398AB "3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)"
+     2 valid identities found
+        Info Looking up installed tauri packages to check mismatched versions...
+[1m[92m    Updating[0m crates.io index
+[1m[92m   Compiling[0m tauri-plugin-sharekit v0.3.1 (/Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/plugins/sharekit)
+[1m[92m   Compiling[0m cowdrey-md v2.2.2 (/Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri)
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 1m 23s
+[1m[92m   Compiling[0m tauri-plugin-sharekit v0.3.1 (/Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/plugins/sharekit)
+[1m[92m   Compiling[0m cowdrey-md v2.2.2 (/Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri)
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 1m 09s
+       Built application at: /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/universal-apple-darwin/release/cowdrey-md
+    Bundling Cowdrey.MD.app (/Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.MD.app)
+    Finished 1 bundle at:
+        /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.MD.app (12.56 MiB)
+
+desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.MD.app: replacing existing signature
+desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.MD.app: valid on disk
+desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.MD.app: satisfies its Designated Requirement
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.application-identifier</key>
+	<string>2XV97FZ86G.com.bradcowdrey.cowdreymd</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>2XV97FZ86G</string>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.print</key>
+	<true/>
+</dict>
+</plist>
+{
+  "CFBundleDevelopmentRegion" => "English"
+  "CFBundleDisplayName" => "Cowdrey.MD"
+  "CFBundleDocumentTypes" => [
+    0 => {
+      "CFBundleTypeExtensions" => [
+        0 => "md"
+        1 => "markdown"
+        2 => "mdown"
+        3 => "mkd"
+        4 => "mkdn"
+      ]
+      "CFBundleTypeName" => "Markdown document"
+      "CFBundleTypeRole" => "Editor"
+      "LSHandlerRank" => "Default"
+    }
+  ]
+  "CFBundleExecutable" => "cowdrey-md"
+  "CFBundleIconFile" => "icon.icns"
+  "CFBundleIdentifier" => "com.bradcowdrey.cowdreymd"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "Cowdrey.MD"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "2.2.2"
+  "CFBundleVersion" => "18.1"
+  "CSResourcesFileMapped" => true
+  "ITSAppUsesNonExemptEncryption" => false
+  "LSApplicationCategoryType" => "public.app-category.productivity"
+  "LSMinimumSystemVersion" => "10.15"
+  "LSRequiresCarbon" => true
+  "NSHighResolutionCapable" => true
+  "NSHumanReadableCopyright" => "© 2026 Bradley Cowdrey"
+}
+Architectures in the fat file: desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.MD.app/Contents/MacOS/cowdrey-md are: x86_64 arm64 
+productbuild: Adding component at /Users/runner/work/cowdrey-md/cowdrey-md/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/Cowdrey.MD.app
+productbuild: Signing product with identity "3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)" from keychain /Users/runner/work/_temp/mas.keychain-db
+productbuild: Adding certificate "Apple Worldwide Developer Relations Certification Authority"
+productbuild: Adding certificate "Apple Root CA"
+productbuild: Wrote product to /Users/runner/work/_temp/Cowdrey.MD.pkg
+productbuild: Supported OS versions: [Min: 10.15, Before: None]
+Package "Cowdrey.MD.pkg":
+   Status: signed by a developer certificate issued by Apple (Development)
+   Certificate Chain:
+    1. 3rd Party Mac Developer Installer: Bradley Cowdrey (2XV97FZ86G)
+       Expires: 2027-12-22 01:42:01 +0000
+       SHA256 Fingerprint:
+           C1 35 49 84 30 80 D1 A0 5D E7 E9 EB C6 68 08 17 52 67 DA 6F 9E 08 
+           93 18 22 35 C8 28 28 B1 FD A2
+       ------------------------------------------------------------------------
+    2. Apple Worldwide Developer Relations Certification Authority
+       Expires: 2030-02-20 00:00:00 +0000
+       SHA256 Fingerprint:
+           DC F2 18 78 C7 7F 41 98 E4 B4 61 4F 03 D6 96 D8 9C 66 C6 60 08 D4 
+           24 4E 1B 99 16 1A AC 91 60 1F
+       ------------------------------------------------------------------------
+    3. Apple Root CA
+       Expires: 2035-02-09 21:40:36 +0000
+       SHA256 Fingerprint:
+           B0 B1 73 0E CB C7 FF 45 05 14 2C 49 F1 29 5E 6E DA 6B CA ED 7E 2C 
+           68 C5 BE 91 B5 A1 10 01 F0 24
+
+Validating build 18.1 (version 2.2.2)
+Running altool at path '/Applications/Xcode_26.6.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-12-22 01:55:48.914  INFO: [ContentDelivery.Uploader.7DCC68D40] 
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+No errors validating archive at '/Users/runner/work/_temp/Cowdrey.MD.pkg'.
+Uploading build 18.1 (version 2.2.2)
+Running altool at path '/Applications/Xcode_26.6.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-12-22 01:56:54.507  INFO: [ContentDelivery.Uploader.748C68D80] 
+==========================================
+UPLOAD SUCCEEDED with no errors
+Delivery UUID: a615f851-293b-446b-b64e-83b025119394
+Transferred 9034683 bytes in 0.639 seconds (14.1MB/s, 113.167Mbps)
+==========================================
+No errors uploading archive at '/Users/runner/work/_temp/Cowdrey.MD.pkg'.
+macOS build 18.1 not listed yet (1/30)
+macOS build 18.1 not listed yet (2/30)
+App Store Connect lists macOS build 18.1: VALID (uploaded 2026-12-21T17:57:25-08:00)

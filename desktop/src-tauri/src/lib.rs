@@ -154,7 +154,12 @@ fn rename_file(from: String, to: String, overwrite: Option<bool>) -> Result<(), 
             return Err(e.to_string());
         }
         std::fs::copy(src, dst).map_err(|e| e.to_string())?;
-        std::fs::remove_file(src).map_err(|e| e.to_string())?;
+        // If the original can't be removed (a sandboxed app given only that file), take the copy back out, so a
+        // failed move never leaves the file in two places.
+        if let Err(e) = std::fs::remove_file(src) {
+            let _ = std::fs::remove_file(dst);
+            return Err(e.to_string());
+        }
     }
     bookmarks::remember(dst);
     Ok(())

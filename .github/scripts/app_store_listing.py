@@ -12,7 +12,8 @@ APP_DESKTOP screenshots. The MAC_OS version gets its text, screenshots and newes
 submitted only when listing.json's submitForReviewMac names the exact version. --mac-build-only (after a Mac App
 Store build) sets the macOS version number and attaches the build; when submitForReviewMac names this version it also
 fills in the Mac text and screenshots and submits the Mac version.
-If listing.json names a version in withdrawFromReview, that exact version is first taken out of App Review.
+If listing.json names a version in withdrawFromReview (withdrawFromReviewMac for macOS), that exact version is first
+taken out of App Review, so a newer version can take its place (the withdrawn version is renumbered to this one).
 
 Each step runs on its own and reports what happened, so one refusal doesn't stop the rest.
 Environment: APPLE_API_ISSUER, APPLE_API_KEY (key ID), P8 (private key text).
@@ -174,22 +175,23 @@ def availability():
     return f'{len(terr)} territories'
 
 
-def withdraw_from_review():
-    """Take a version out of App Review, but only the exact version named in listing.json's withdrawFromReview.
+def withdraw_from_review(platform='IOS', key='withdrawFromReview'):
+    """Take a version out of App Review, but only the exact version named in listing.json's withdrawFromReview
+    (withdrawFromReviewMac for macOS), so a newer version can take its place.
 
     Keyed on the version string, so a later submission of another version is never cancelled by mistake.
     Waits until Apple has released the version for editing, so the rest of the listing can fill it in."""
-    target = L.get('withdrawFromReview')
+    target = L.get(key)
     if not target:
         return
-    vs = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=20')['data']
+    vs = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[platform]={platform}&limit=20')['data']
     v = next((x for x in vs if x['attributes']['versionString'] == target), None)
     if not v:
         print(f'Withdraw: no version {target} found; nothing to do.')
         return
     state = v['attributes'].get('appStoreState')
     print(f'Withdraw: version {target} is {state}.')
-    subs = call('GET', f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=20&include=items')
+    subs = call('GET', f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]={platform}&limit=20&include=items')
     active = [x for x in subs['data'] if x['attributes'].get('state') in ('READY_FOR_REVIEW', 'WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES')]
     for sub in active:
         # Only a submission that carries this version.
@@ -497,9 +499,11 @@ def mac_listing(build_only=False):
     if st == 'INVALID_BINARY':
         print('macOS: Apple marked the attached build Invalid Binary (the reason is in the email Apple sent the account holder); '
               'the newest valid build is attached below.')
-    if st in LOCKED:
+    if st in LOCKED and M.get('withdrawFromReview') != VERSION and L.get('withdrawFromReviewMac') != VERSION:
         print(f'macOS: version {VERSION} is {st}, so it is left as it is (not edited or resubmitted).')
         return
+    if not build_only:
+        withdraw_from_review('MAC_OS', 'withdrawFromReviewMac')
     try:
         mv = editable_version('MAC_OS')
     except ApiError as e:
@@ -546,12 +550,17 @@ if '--build-only' in sys.argv:
         sys.exit(0)
     version_fields(v)
     attach_build(v)
-    for status, name, detail in results:
-        print(f"[{status}] {name}" + (f" — {detail}" if detail else ''))
-    sys.exit(0)
+    if L.get('submitForReview') != VERSION or any(st != 'OK' for st, _, _ in results):
+        for status, name, detail in results:
+            print(f"[{status}] {name}" + (f" — {detail}" if detail else ''))
+        sys.exit(0)
+    # listing.json names this version for App Review: now that its build is attached, fill in the rest and submit,
+    # as the Mac App Store build does for the Mac version.
+    print(f'submitForReview names {VERSION}: filling in the listing and submitting it.')
+    results.clear()
 
 ios_state = report_state('IOS')
-if ios_state in LOCKED and not L.get('withdrawFromReview'):
+if ios_state in LOCKED and L.get('withdrawFromReview') != VERSION:
     # Submitted, approved or released: the iOS version and the app information it shares are left exactly as they
     # are. Nothing is edited, resubmitted or released here (a version Pending Developer Release is released by hand).
     print(f'iOS: version {VERSION} is {ios_state}, so the iOS version and the shared app information are left as they are.')

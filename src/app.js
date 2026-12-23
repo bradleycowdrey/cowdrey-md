@@ -3370,7 +3370,7 @@ async function showAbout() {
   if (NATIVE) { try { version = ' ' + await NATIVE.app.getVersion(); } catch {} }
   openDialog({
     title: 'About Cowdrey.MD',
-    body: `<div class="about-mark"><img class="app-icon" src="__APP_ICON__" width="64" height="64" alt="Cowdrey.MD icon"><div><b>Cowdrey.MD${esc(version)}</b>by Bradley Cowdrey · <a href="https://bradcowdrey.com" target="_blank" rel="noopener">bradcowdrey.com</a></div></div>
+    body: `<div class="about-mark"><span class="logo-mark"><img class="app-icon" src="__APP_ICON__" width="64" height="64" alt="Cowdrey.MD icon"><span class="tm" aria-hidden="true">™</span></span><div><b>Cowdrey.MD${esc(version)}</b>by Bradley Cowdrey · <a href="https://bradcowdrey.com" target="_blank" rel="noopener">bradcowdrey.com</a></div></div>
       <p>A Markdown editor with MacDown’s side-by-side writing, a Docs-style page and menus, and a Word-style ribbon, ruler and status bar.</p>
       <p>Supports GitHub Flavored Markdown, tables, task lists, footnotes, callouts, LaTeX math, Mermaid diagrams, emoji, front matter and highlighted code.</p>
       <p>Free and provided as is. <a href="${LEGAL_URL}" target="_blank" rel="noopener">Terms of Use and Privacy</a></p>
@@ -3925,7 +3925,7 @@ function shareApp() {
   }
   if (MOBILE_APP) {
     // A link with the app's name and icon at the top of the share sheet, and the message for apps that take text.
-    nativeCall('shareLink', { url: APP_URL, title: 'Cowdrey.MD', text: SHARE_TEXT, icon: '__APP_ICON__', position: shareAnchor() })
+    nativeCall('shareLink', { url: APP_URL, title: 'Cowdrey.MD™', text: SHARE_TEXT, icon: '__APP_ICON__', position: shareAnchor() })
       .catch((e) => { if (!/cancel/i.test(String(e))) copyText(APP_URL, 'Link to Cowdrey.MD copied'); });
     return;
   }

@@ -4,6 +4,10 @@ iPhone and iPad builds go to TestFlight (beta) and the [App Store](https://apps.
 
 Versions follow [Semantic Versioning](https://semver.org) from 2.0.0: **major** (3.0.0) for a big change in how the app works or stores documents, **minor** (2.1.0) for new features, **patch** (2.0.1) for fixes and polish. Every platform shares one version number.
 
+## Unreleased
+
+- **™ beside the logo.** The Cowdrey.MD logo in the title bar and in About now carries a trademark sign at its top right, on the web, Mac, Windows and iPad, and in About on iPhone and Android. The iPhone share sheet names the app Cowdrey.MD™. The Mac and iPad App Store screenshots and the Google Play banner show it too.
+
 ## 2.2.2
 
 Ready for the App Store, on the Mac and on iPhone and iPad.
